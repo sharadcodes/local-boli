@@ -250,4 +250,14 @@
     <string name="author">Sharad Raj</string>
     <string name="author_text">Je crée Local Boli · @sharadcodes</string>
     <string name="follow_me">Suivre</string>
+    <string name="updates">Nouvelles versions</string>
+    <string name="update_title">Local Boli %1$s est arrivé</string>
+    <string name="update_text">Téléchargez-la et ouvrez le fichier. Vos réglages et modèles restent.</string>
+    <string name="update_get">Télécharger</string>
+    <string name="update_check">Rechercher les nouvelles versions</string>
+    <string name="update_check_text">Une fois par jour, avec parfois un court message de Sharad. L\'app lit un petit fichier sur GitHub. Rien de ce que vous dites ou écrivez n\'est envoyé, mais GitHub voit votre adresse IP, comme pour tout téléchargement.</string>
+    <string name="check_now">Vérifier maintenant</string>
+    <string name="checking">Vérification…</string>
+    <string name="up_to_date">Vous avez la dernière version</string>
+    <string name="check_failed">Vérification impossible. Réessayez plus tard.</string>
 </resources>

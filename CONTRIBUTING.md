@@ -73,6 +73,24 @@ KEYSTORE_FILE=/path/to/local-boli.jks
 KEYSTORE_PASSWORD=…
 ```
 
+## Messages to users
+
+Installed apps read `update.json` on the main branch once a day and show a notification when there is a new version. The
+release workflow raises the version in it. To send a short message as well, edit the file:
+
+```json
+"message": {
+  "id": 1,
+  "text": { "en": "Now on the Play Store too!", "hi": "अब Play Store पर भी!" },
+  "url": "https://sharadraj.in"
+}
+```
+
+Raise `id` with every message: each one is shown once. English is needed, other languages are optional, and so is `url`.
+Send few of them, or people switch notifications off. The tests check the file, but it is live as soon as it is on main.
+
+Versions for the Play Store leave all of this out: build them with `-Pplay`.
+
 ## License
 
 Local Boli is under the GPL, version 3. What you contribute is published under the same license.

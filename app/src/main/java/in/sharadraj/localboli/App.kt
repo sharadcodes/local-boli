@@ -26,6 +26,7 @@ class App : Application() {
     val catalog by lazy { Catalog.load(this) }
     val models by lazy { ModelStore(this, scope) }
     val engine by lazy { Engine(models, catalog, scope) }
+    val updates by lazy { Updates(this, settings, scope) }
     val ai by lazy { AiClient(secret::get) }
 
     /** The phone's languages, whatever the app itself is set to. */

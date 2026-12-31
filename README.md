@@ -81,6 +81,7 @@ ordinary phones. For more accuracy, or other languages, pick one of these from t
 
 - Sound is processed in memory and never stored or sent.
 - The internet is used for downloading models, and for AI rewriting if you turn it on. Then the text goes to the server you chose, and to nobody else.
+- Once a day, the app reads [a small file](update.json) here on GitHub to see whether there is a new version. It sends no voice, no text and no user ID, but GitHub sees your IP address, as with any download. You can switch this off under About.
 - The accessibility service is how the button can appear over other apps and write into them. It looks at the field you are writing in, and leaves password fields alone.
 - History stays on the phone and can be switched off. API keys are stored encrypted.
 - No analytics, no ads, no account.

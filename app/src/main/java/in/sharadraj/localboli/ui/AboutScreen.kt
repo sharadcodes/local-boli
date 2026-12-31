@@ -19,12 +19,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import `in`.sharadraj.localboli.BuildConfig
 import `in`.sharadraj.localboli.R
+import `in`.sharadraj.localboli.Updates
 import java.text.NumberFormat
 
 object Links {
@@ -76,7 +79,32 @@ fun AboutScreen(back: () -> Unit) {
             }
         }
         item { Card { LinkRow(tr(R.string.star), tr(R.string.star_text)) { context.open(Links.SOURCE) } } }
+        if (BuildConfig.UPDATE_CHECK) {
+            item { Section(tr(R.string.updates)) }
+            item { UpdatesCard() }
+        }
         item { Text("Local Boli ${BuildConfig.VERSION_NAME}", Modifier.padding(4.dp), style = MaterialTheme.typography.bodySmall, fontFamily = MonoFamily, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+@Composable
+private fun UpdatesCard() {
+    val (app, s) = rememberApp()
+    val newer by app.updates.newer.collectAsState()
+    val check by app.updates.check.collectAsState()
+    Card {
+        ToggleRow(tr(R.string.update_check), tr(R.string.update_check_text), s.updateCheck) { on -> app.settings.update { it.copy(updateCheck = on) } }
+        val version = newer
+        if (version != null && check != Updates.Check.Running) LinkRow(tr(R.string.update_title, version), tr(R.string.update_get)) { app.open(Updates.RELEASES) }
+        else LinkRow(
+            tr(R.string.check_now),
+            when (check) {
+                Updates.Check.Idle -> null
+                Updates.Check.Running -> tr(R.string.checking)
+                Updates.Check.UpToDate -> tr(R.string.up_to_date)
+                Updates.Check.Failed -> tr(R.string.check_failed)
+            },
+        ) { app.updates.checkNow() }
     }
 }
 

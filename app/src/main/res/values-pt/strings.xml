@@ -250,4 +250,14 @@
     <string name="author">Sharad Raj</string>
     <string name="author_text">Eu faço o Local Boli · @sharadcodes</string>
     <string name="follow_me">Seguir</string>
+    <string name="updates">Novas versões</string>
+    <string name="update_title">O Local Boli %1$s chegou</string>
+    <string name="update_text">Baixe e abra o arquivo. Suas configurações e modelos continuam.</string>
+    <string name="update_get">Baixar</string>
+    <string name="update_check">Procurar novas versões</string>
+    <string name="update_check_text">Uma vez por dia; raramente traz uma mensagem curta de Sharad. Lê um pequeno arquivo no GitHub. Nada do que você fala ou escreve é enviado, mas o GitHub vê seu endereço IP, como em qualquer download.</string>
+    <string name="check_now">Procurar agora</string>
+    <string name="checking">Procurando…</string>
+    <string name="up_to_date">Você tem a versão mais recente</string>
+    <string name="check_failed">Não foi possível verificar. Tente mais tarde.</string>
 </resources>

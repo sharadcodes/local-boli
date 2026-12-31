@@ -21,12 +21,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import `in`.sharadraj.localboli.app
 import `in`.sharadraj.localboli.localized
 
 enum class Screen { Home, Speech, Ai, Words, Bubble, Welcome, Guide, About }
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.localized())
+
+    override fun onStart() {
+        super.onStart()
+        app.updates.checkIfDue()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

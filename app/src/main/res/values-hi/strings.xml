@@ -250,4 +250,14 @@
     <string name="author">शरद राज</string>
     <string name="author_text">Local Boli मेरी बनाई हुई है · @sharadcodes</string>
     <string name="follow_me">फ़ॉलो करें</string>
+    <string name="updates">नए वर्शन</string>
+    <string name="update_title">Local Boli का नया वर्शन %1$s आ गया है</string>
+    <string name="update_text">डाउनलोड करके फ़ाइल खोलें। सेटिंग्स और मॉडल वैसे ही रहेंगे।</string>
+    <string name="update_get">डाउनलोड करें</string>
+    <string name="update_check">नए वर्शन देखते रहें</string>
+    <string name="update_check_text">दिन में एक बार, और कभी-कभार शरद का छोटा सा संदेश भी। इसके लिए GitHub की एक छोटी फ़ाइल पढ़ी जाती है। आपका बोला या लिखा कुछ नहीं भेजा जाता, पर हर डाउनलोड की तरह GitHub को आपका IP पता दिखता है।</string>
+    <string name="check_now">अभी देखें</string>
+    <string name="checking">देखा जा रहा है…</string>
+    <string name="up_to_date">आपके पास सबसे नया वर्शन है</string>
+    <string name="check_failed">जाँच नहीं हो सकी। बाद में फिर कोशिश करें।</string>
 </resources>

@@ -51,6 +51,8 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
         bubble = Bubble(this, app.settings, this)
         connected.value = true
         scope.launch { combine(app.settings.flow, app.snoozedUntil) { _, _ -> }.collect { bubble?.applySettings(); refresh() } }
+        // The service is the only part that is always there, so it is what notices new versions.
+        scope.launch { while (true) { app.updates.checkIfDue(); delay(UPDATE_CHECK_MS) } }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) = checkSoon()
@@ -191,6 +193,8 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
     companion object {
         private const val CHANNEL = "listening"
         private const val SNOOZE_MS = 10 * 60_000L
+        /** How often to see whether a day has passed. */
+        private const val UPDATE_CHECK_MS = 3 * 60 * 60_000L
         private val connected = MutableStateFlow(false)
         val isConnected: StateFlow<Boolean> = connected
     }

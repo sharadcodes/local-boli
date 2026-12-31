@@ -27,6 +27,8 @@ android {
         targetSdk = 36
         versionCode = versionNumbers.let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
         versionName = version
+        // The Play Store updates its own apps and forbids others to: build for it with -Pplay.
+        buildConfigField("boolean", "UPDATE_CHECK", (!project.hasProperty("play")).toString())
         // Lets emulators without a microphone be tested: see "Testing" in CONTRIBUTING.md.
         buildConfigField("boolean", "TEST_CLIP", project.hasProperty("testClip").toString())
     }

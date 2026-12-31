@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import `in`.sharadraj.localboli.R
+import `in`.sharadraj.localboli.Updates
 import `in`.sharadraj.localboli.data.Entry
 import `in`.sharadraj.localboli.data.Settings
 import `in`.sharadraj.localboli.engine.DownloadState
@@ -60,6 +61,7 @@ fun HomeScreen(go: (Screen) -> Unit) {
     val downloads by app.models.downloads.collectAsState()
     val history by app.history.entries.collectAsState()
     val snoozed by app.snoozedUntil.collectAsState()
+    val newer by app.updates.newer.collectAsState()
     val missing = missingDownloads(app, s, installed)
     val ready = microphone && service && missing.isEmpty()
 
@@ -85,6 +87,9 @@ fun HomeScreen(go: (Screen) -> Unit) {
         }
         if (snoozed > SystemClock.elapsedRealtime()) item {
             Step(tr(R.string.hidden), tr(R.string.hidden_text), tr(R.string.show_now)) { app.snoozedUntil.value = 0 }
+        }
+        if (ready) newer?.let { version ->
+            item { Step(tr(R.string.update_title, version), tr(R.string.update_text), tr(R.string.update_get)) { context.open(Updates.RELEASES) } }
         }
         if (ready) item { TryIt() }
         if (!s.thanked) usage(history).let { (words, saved) ->

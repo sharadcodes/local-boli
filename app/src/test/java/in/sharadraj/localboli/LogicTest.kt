@@ -21,6 +21,24 @@ import java.net.ServerSocket
 import kotlin.concurrent.thread
 
 class LogicTest {
+    @Test fun `the published update file can be read`() {
+        val f = UpdateFile.parse(File("../update.json").readText())
+        val (major, minor, patch) = f.versionName.split(".").map(String::toInt)
+        assertEquals(major * 10000 + minor * 100 + patch, f.versionCode)
+        f.message?.let { m ->
+            assertTrue("The message needs an English text", !m.text["en"].isNullOrBlank())
+            assertTrue("The message is too long for a notification", m.text.values.all { it.length <= 200 })
+            assertTrue("The link must start with https://", m.url.isEmpty() || m.url.startsWith("https://"))
+        }
+    }
+
+    @Test fun `messages come in the reader's language`() {
+        val f = UpdateFile.parse("""{"versionCode":101,"versionName":"0.1.1","later":1,"message":{"id":3,"text":{"en":"Hi","hi":"नमस्ते"}}}""")
+        assertEquals("नमस्ते", f.message?.textFor("hi"))
+        assertEquals("Hi", f.message?.textFor("fr"))
+        assertEquals(null, UpdateFile.parse("""{"versionCode":1,"versionName":"0.0.1","message":null}""").message)
+    }
+
     @Test fun `removes fillers and repairs what is left`() {
         assertEquals("So I think, we should go.", TextPipeline.removeFillers("Um, so I think, uh, we should go."))
         assertEquals("I like this.", TextPipeline.removeFillers("I uh like this."))

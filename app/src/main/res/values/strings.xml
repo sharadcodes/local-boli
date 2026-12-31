@@ -251,4 +251,14 @@
     <string name="author">Sharad Raj</string>
     <string name="author_text">I make Local Boli · @sharadcodes</string>
     <string name="follow_me">Follow</string>
+    <string name="updates">New versions</string>
+    <string name="update_title">Local Boli %1$s is here</string>
+    <string name="update_text">Download it and open the file. Your settings and models stay.</string>
+    <string name="update_get">Get it</string>
+    <string name="update_check">Look for new versions</string>
+    <string name="update_check_text">Once a day, and rarely brings a short message from Sharad. It reads a small file on GitHub. Nothing you say or write is sent, but GitHub sees your IP address, as with any download.</string>
+    <string name="check_now">Check now</string>
+    <string name="checking">Checking…</string>
+    <string name="up_to_date">You have the newest version</string>
+    <string name="check_failed">Could not check. Try again later.</string>
 </resources>
