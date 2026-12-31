@@ -9,7 +9,9 @@
 
 **Talk instead of typing, in any Android app. Your voice never leaves your phone.**
 
-[Download](https://github.com/sharadcodes/local-boli/releases/latest) · [What it does](#what-it-does) · [Install](#install) · [Support](#who-makes-this)
+<a href="https://github.com/sharadcodes/local-boli/releases/latest/download/local-boli-arm64.apk"><img src="docs/images/button-download.svg" alt="Download for Android"></a>
+
+[What it does](#what-it-does) · [How to install](#install) · [Models](#choose-your-model) · [Privacy](#privacy) · [All releases](https://github.com/sharadcodes/local-boli/releases)
 
 <img src="docs/images/welcome.png" alt="Choosing your languages at the start" width="24%"> <img src="docs/images/guide.png" alt="The tour in the app" width="24%"> <img src="docs/images/look.png" alt="Making the button your own, in dark mode" width="24%"> <img src="docs/images/hindi.png" alt="The app in Hindi" width="24%">
 
@@ -95,13 +97,14 @@ my own words, I wanted AI that stays at home: from your mouth to a text field, w
 
 <br clear="left">
 
-If Local Boli saves you ten minutes of typing, here are three ways to give one back:
+If Local Boli saves you ten minutes of typing, here are four ways to give one back:
 
-| | |
-| --- | --- |
-| **Ten seconds** | Star this repository. It is how other people find it. |
-| **One tap** | Follow [@sharadcodes on Instagram](https://www.instagram.com/sharadcodes/) and read what I learn about AI and systems at [sharadraj.in](https://sharadraj.in). |
-| **One coffee** | [Sponsor me on GitHub](https://github.com/sponsors/sharadcodes). It keeps the app free for everyone, with no ads. |
+| | | |
+| --- | --- | --- |
+| **Ten seconds** | <a href="https://github.com/sharadcodes/local-boli"><img src="docs/images/button-star.svg" alt="Star Local Boli on GitHub"></a> | It is how other people find the app. |
+| **One tap** | <a href="https://www.instagram.com/sharadcodes/"><img src="docs/images/button-instagram.svg" alt="Follow @sharadcodes on Instagram"></a> | See what I make next. |
+| **A good read** | <a href="https://sharadraj.in"><img src="docs/images/button-website.svg" alt="Visit sharadraj.in"></a> | What I learn about AI and systems. |
+| **One coffee** | <a href="https://github.com/sponsors/sharadcodes"><img src="docs/images/button-sponsor.svg" alt="Sponsor me on GitHub"></a> | It keeps the app free for everyone, with no ads. |
 
 ## Take part
 
