@@ -75,7 +75,7 @@ KEYSTORE_PASSWORD=…
 
 ## Messages to users
 
-Installed apps read `update.json` on the main branch once a day and show a notification when there is a new version. The
+Installed apps read `update.json` on the main branch three times a day and show a notification when there is a new version. The
 release workflow raises the version in it. To send a short message as well, edit the file:
 
 ```json

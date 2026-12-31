@@ -94,7 +94,7 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --title "Local Boli $GITHUB_REF_NAME" --generate-notes --verify-tag
           gh release upload "$GITHUB_REF_NAME" out/*.apk --clobber
-      # Installed apps read update.json on the main branch once a day.
+      # Installed apps read update.json on the main branch three times a day.
       - name: Tell installed apps
         if: startsWith(github.ref, 'refs/tags/v')
         env:

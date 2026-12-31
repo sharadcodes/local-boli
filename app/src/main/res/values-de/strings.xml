@@ -255,7 +255,7 @@
     <string name="update_text">Lade sie herunter und öffne die Datei. Einstellungen und Modelle bleiben.</string>
     <string name="update_get">Herunterladen</string>
     <string name="update_check">Nach neuen Versionen suchen</string>
-    <string name="update_check_text">Einmal am Tag, selten mit einer kurzen Nachricht von Sharad. Dafür wird eine kleine Datei auf GitHub gelesen. Nichts, was du sagst oder schreibst, wird gesendet, aber GitHub sieht deine IP-Adresse, wie bei jedem Download.</string>
+    <string name="update_check_text">Dreimal am Tag, selten mit einer kurzen Nachricht von Sharad. Dafür wird eine kleine Datei auf GitHub gelesen. Nichts, was du sagst oder schreibst, wird gesendet, aber GitHub sieht deine IP-Adresse, wie bei jedem Download.</string>
     <string name="check_now">Jetzt suchen</string>
     <string name="checking">Wird gesucht…</string>
     <string name="up_to_date">Du hast die neueste Version</string>

@@ -54,7 +54,7 @@ data class Settings(
     val bubbleOnlyWhenTyping: Boolean = true,
     val haptics: Boolean = true,
     val keepHistory: Boolean = true,
-    /** Look for new versions once a day. */
+    /** Look for new versions three times a day. */
     val updateCheck: Boolean = true,
     val guideSeen: Boolean = false,
     /** The one request for support has been answered. */

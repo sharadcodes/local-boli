@@ -37,7 +37,7 @@ data class UpdateFile(val versionCode: Int, val versionName: String, val message
     }
 }
 
-/** Looks for new versions once a day. The user installs them; versions from the Play Store leave this out. */
+/** Looks for new versions three times a day. The user installs them; versions from the Play Store leave this out. */
 class Updates(private val context: Context, private val settings: SettingsStore, private val scope: CoroutineScope) {
     enum class Check { Idle, Running, UpToDate, Failed }
 
@@ -51,11 +51,11 @@ class Updates(private val context: Context, private val settings: SettingsStore,
     private val _check = MutableStateFlow(Check.Idle)
     val check: StateFlow<Check> = _check
 
-    /** Checks if a day has passed since the last time, and the user has not switched it off. */
+    /** Checks if eight hours have passed since the last time, and the user has not switched it off. */
     fun checkIfDue() {
         val s = settings.now
         val sinceLast = System.currentTimeMillis() - prefs.getLong(CHECKED_AT, 0)
-        if (BuildConfig.UPDATE_CHECK && s.updateCheck && s.guideSeen && sinceLast !in 0 until DAY_MS) checkNow(notify = true)
+        if (BuildConfig.UPDATE_CHECK && s.updateCheck && s.guideSeen && sinceLast !in 0 until CHECK_EVERY_MS) checkNow(notify = true)
     }
 
     fun checkNow(notify: Boolean = false) {
@@ -124,7 +124,7 @@ class Updates(private val context: Context, private val settings: SettingsStore,
         const val RELEASES = "https://github.com/sharadcodes/local-boli/releases/latest"
         private const val FILE = "https://raw.githubusercontent.com/sharadcodes/local-boli/main/update.json"
         private const val MAX_BYTES = 20_000
-        private const val DAY_MS = 24 * 60 * 60_000L
+        private const val CHECK_EVERY_MS = 8 * 60 * 60_000L
         private const val CHANNEL = "updates"
         private const val UPDATE_ID = 2
         private const val MESSAGE_ID = 3

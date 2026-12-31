@@ -193,8 +193,8 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
     companion object {
         private const val CHANNEL = "listening"
         private const val SNOOZE_MS = 10 * 60_000L
-        /** How often to see whether a day has passed. */
-        private const val UPDATE_CHECK_MS = 3 * 60 * 60_000L
+        /** How often to see whether the next check is due. */
+        private const val UPDATE_CHECK_MS = 60 * 60_000L
         private val connected = MutableStateFlow(false)
         val isConnected: StateFlow<Boolean> = connected
     }
