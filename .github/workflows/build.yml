@@ -1,13 +1,24 @@
 name: Build
+# Changes to the code are tested. APKs are only built for version tags, which are released, and when started by hand.
 on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths-ignore: ["**.md", LICENSE, "licenses/**", "docs/**", ".github/ISSUE_TEMPLATE/**", .github/FUNDING.yml]
   pull_request:
+    paths-ignore: ["**.md", LICENSE, "licenses/**", "docs/**", ".github/ISSUE_TEMPLATE/**", .github/FUNDING.yml]
   workflow_dispatch: # started by hand, it also tests a dictation on an emulator
 
 permissions:
   contents: read
+
+# A newer push replaces the run before it. Releases always finish.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  WITH_APK: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
 
 jobs:
   apk:
@@ -32,17 +43,18 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - name: Install the NDK and Ninja
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" >/dev/null
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
-          sudo apt-get update -q && sudo apt-get install -qy ninja-build
       - name: Reuse the speech engine if it has not changed
         id: engine
         uses: actions/cache@v4
         with:
           path: app/src/main/jniLibs
           key: engine-${{ hashFiles('engine/src/**', 'engine/Cargo.*', 'scripts/build-native.sh') }}
+      - name: Install the NDK and Ninja
+        if: steps.engine.outputs.cache-hit != 'true' || env.WITH_APK == 'true'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          sudo apt-get update -q && sudo apt-get install -qy ninja-build
       - name: Build the speech engine
         if: steps.engine.outputs.cache-hit != 'true'
         run: scripts/build-native.sh
@@ -50,6 +62,7 @@ jobs:
         run: ./gradlew testDebugUnitTest lintRelease
       # Signed with the project's key when the secrets exist, otherwise with a throwaway debug key.
       - name: Build the APKs
+        if: env.WITH_APK == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -63,6 +76,7 @@ jobs:
           cp app/build/outputs/apk/release/app-arm64-v8a-release.apk out/local-boli-arm64.apk
           cp app/build/outputs/apk/release/app-x86_64-release.apk out/local-boli-x86_64.apk
       - uses: actions/upload-artifact@v4
+        if: env.WITH_APK == 'true'
         with: { name: apk, path: out }
       - name: Build the APK for the emulator test
         if: github.event_name == 'workflow_dispatch'
