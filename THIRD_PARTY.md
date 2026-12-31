@@ -1,9 +1,11 @@
 # What Local Boli is built on
 
+Local Boli itself is under the [GPL, version 3](LICENSE). These parts keep their own licenses:
+
 | Part | Used for | License |
 | --- | --- | --- |
-| [TinyASR](https://github.com/dkaraush/tinyasr) | Default speech recognition, language detection, paragraphs | Apache 2.0 |
-| [transcribe.cpp](https://crates.io/crates/transcribe-cpp) | Engine for the models from Handy | MIT |
+| [TinyASR](https://github.com/dkaraush/tinyasr) | Default speech recognition, language detection, paragraphs | [Apache 2.0](licenses/TinyASR-Apache-2.0.txt) |
+| [transcribe.cpp](https://crates.io/crates/transcribe-cpp) | Engine for the models from Handy | [MIT](licenses/transcribe-cpp-MIT.txt), with [parts of its own](licenses/transcribe-cpp-third-party.md) |
 | [Handy](https://github.com/cjpais/Handy) | Its model catalog | MIT |
 | [Silero VAD](https://github.com/snakers4/silero-vad) | Finding speech in sound | MIT |
 | [Jetpack Compose](https://developer.android.com/compose), [Kotlin](https://kotlinlang.org) | The app | Apache 2.0 |

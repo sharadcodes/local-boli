@@ -60,3 +60,7 @@ KEY_ALIAS=localboli
 
 For GitHub Actions, add the secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and `KEY_ALIAS`. Then raise `versionCode` and
 `versionName`, and push a tag such as `v0.2.0`: the workflow builds the APKs and publishes them.
+
+## License
+
+Local Boli is under the GPL, version 3. What you contribute is published under the same license.

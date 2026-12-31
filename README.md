@@ -107,4 +107,9 @@ Ideas for later: a Quick Settings tile, recognition on your own server, and spok
 
 ## License
 
-[Apache 2.0](LICENSE). What the app is built on, and the licenses of the models, are in [THIRD_PARTY.md](THIRD_PARTY.md).
+Copyright © 2026 Sharad. Local Boli is free software under the [GNU General Public License, version 3](LICENSE).
+
+Use it, study it, change it and share it. If you distribute it or your own version of it, you must pass on the source
+code under the same license.
+
+The parts it is built on keep their own licenses, listed in [THIRD_PARTY.md](THIRD_PARTY.md), and so do the models.
