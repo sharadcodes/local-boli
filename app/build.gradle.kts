@@ -13,6 +13,10 @@ val signing = Properties().apply {
 }
 fun signing(name: String): String? = signing.getProperty(name) ?: System.getenv(name)?.takeIf { it.isNotBlank() }
 
+// The tag of a release sets its version: v1.2.3 becomes 1.2.3 with code 10203, so that phones see it as newer.
+val version = System.getenv("RELEASE_VERSION")?.takeIf { it.isNotBlank() } ?: "0.1.0"
+val versionNumbers = version.split(".").map(String::toInt).also { n -> check(n.size == 3 && n.drop(1).all { it in 0..99 }) { "Not a version like 1.2.3: $version" } }
+
 android {
     namespace = "in.sharadraj.localboli"
     compileSdk = 36
@@ -21,8 +25,8 @@ android {
         applicationId = "in.sharadraj.localboli"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = versionNumbers.let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
+        versionName = version
         // Lets emulators without a microphone be tested: see "Testing" in CONTRIBUTING.md.
         buildConfigField("boolean", "TEST_CLIP", project.hasProperty("testClip").toString())
     }
@@ -32,7 +36,7 @@ android {
             create("release") {
                 storeFile = rootProject.file(path)
                 storePassword = signing("KEYSTORE_PASSWORD")
-                keyAlias = signing("KEY_ALIAS")
+                keyAlias = signing("KEY_ALIAS") ?: "localboli"
                 keyPassword = signing("KEYSTORE_PASSWORD")
             }
         }

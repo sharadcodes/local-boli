@@ -49,17 +49,26 @@ so corrections are very welcome.
 
 ## Release
 
-Every build of the app must be signed with the same key, or phones refuse the update. Put the key's details into
-`keystore.properties` (ignored by git):
+Push a tag, and GitHub Actions builds, tests, signs and publishes the APKs. The tag sets the version of the app.
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+This needs two repository secrets, added once under **Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+| --- | --- |
+| `KEYSTORE_BASE64` | The signing key, from `base64 -w0 local-boli.jks` |
+| `KEYSTORE_PASSWORD` | Its password |
+
+Every version must be signed with the same key, or phones refuse the update. To sign on your own computer, put the
+key's details into `keystore.properties` (ignored by git):
 
 ```properties
 KEYSTORE_FILE=/path/to/local-boli.jks
 KEYSTORE_PASSWORD=…
-KEY_ALIAS=localboli
 ```
-
-For GitHub Actions, add the secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and `KEY_ALIAS`. Then raise `versionCode` and
-`versionName`, and push a tag such as `v0.2.0`: the workflow builds the APKs and publishes them.
 
 ## License
 
