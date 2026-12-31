@@ -177,7 +177,7 @@
     <string name="boli_sound">bo·li  ·  hindi</string>
     <string name="boli_meaning">La parole. Et aussi un dialecte : la façon de parler de chez vous.\n\nLocal Boli, c\'est les deux. Il vous comprend comme vous parlez, et il le fait localement, sur votre téléphone. Le logo est ब, la première lettre du mot, d\'où sort votre voix.</string>
     <string name="who_makes">Qui le crée</string>
-    <string name="sharad">Bonjour, je suis Sharad. Je travaillais avec des cartes et des données satellite à l\'IIRS, qui fait partie de l\'agence spatiale indienne ISRO. Aujourd\'hui, je fais parcourir à votre voix une distance bien plus courte : de votre bouche au champ de texte, sans passer par le serveur de quelqu\'un.</string>
+    <string name="sharad">Bonjour, je suis Sharad Raj. Je crée des IA qui tournent en production et j\'apprends aux autres à en faire autant. Pour mes propres mots, je voulais une IA qui reste à la maison : de votre bouche au champ de texte, sans passer par le serveur de quelqu\'un.</string>
     <string name="follow">Suivez @sharadcodes</string>
     <string name="what_else">Découvrez mes autres projets</string>
     <string name="keep_free">Pour qu\'il reste gratuit</string>
@@ -247,7 +247,7 @@
     <string name="model_moonshine_tiny">Le plus petit modèle anglais ici.</string>
     <string name="model_gigaam">Conçu pour le russe.</string>
     <string name="later">Plus tard</string>
-    <string name="author">Sharad</string>
+    <string name="author">Sharad Raj</string>
     <string name="author_text">Je crée Local Boli · @sharadcodes</string>
     <string name="follow_me">Suivre</string>
 </resources>

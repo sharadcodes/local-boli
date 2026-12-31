@@ -11,7 +11,7 @@
 
 [Download](https://github.com/sharadcodes/local-boli/releases/latest) · [What it does](#what-it-does) · [Install](#install) · [Support](#who-makes-this)
 
-<img src="docs/images/welcome.png" alt="Choosing your languages at the start" width="24%"> <img src="docs/images/guide.png" alt="The tour in the app" width="24%"> <img src="docs/images/look.png" alt="Making the button your own, in dark mode" width="24%"> <img src="docs/images/about.png" alt="The story of the name" width="24%">
+<img src="docs/images/welcome.png" alt="Choosing your languages at the start" width="24%"> <img src="docs/images/guide.png" alt="The tour in the app" width="24%"> <img src="docs/images/look.png" alt="Making the button your own, in dark mode" width="24%"> <img src="docs/images/hindi.png" alt="The app in Hindi" width="24%">
 
 </div>
 
@@ -87,15 +87,19 @@ ordinary phones. For more accuracy, or other languages, pick one of these from t
 
 ## Who makes this
 
-Hi, I'm **Sharad**. I used to work with maps and satellite data at IIRS, part of India's space agency ISRO. Now I'm trying
-to get your voice across a much shorter distance: from your mouth to a text field, without a stop at someone's server.
+<img src="https://github.com/sharadcodes.png?size=160" alt="Sharad Raj" width="80" align="left">
+
+Hi, I'm **Sharad Raj**, a Lead AI Engineer. I build AI that runs in production, and I teach others to do the same. For
+my own words, I wanted AI that stays at home: from your mouth to a text field, without a stop at someone's server.
+
+<br clear="left">
 
 If Local Boli saves you ten minutes of typing, here are three ways to give one back:
 
 | | |
 | --- | --- |
 | **Ten seconds** | Star this repository. It is how other people find it. |
-| **One tap** | Follow [@sharadcodes on Instagram](https://www.instagram.com/sharadcodes/) and see what I make next at [sharadraj.in](https://sharadraj.in). |
+| **One tap** | Follow [@sharadcodes on Instagram](https://www.instagram.com/sharadcodes/) and read what I learn about AI and systems at [sharadraj.in](https://sharadraj.in). |
 | **One coffee** | [Sponsor me on GitHub](https://github.com/sponsors/sharadcodes). It keeps the app free for everyone, with no ads. |
 
 ## Take part
@@ -107,7 +111,7 @@ Ideas for later: a Quick Settings tile, recognition on your own server, and spok
 
 ## License
 
-Copyright © 2026 Sharad. Local Boli is free software under the [GNU General Public License, version 3](LICENSE).
+Copyright © 2026 Sharad Raj. Local Boli is free software under the [GNU General Public License, version 3](LICENSE).
 
 Use it, study it, change it and share it. If you distribute it or your own version of it, you must pass on the source
 code under the same license.

@@ -177,7 +177,7 @@
     <string name="boli_sound">bo·lee  ·  हिन्दी</string>
     <string name="boli_meaning">बोलचाल। और वह बोली भी, जो आपके इलाक़े में बोली जाती है।\n\nLocal Boli में दोनों बातें हैं। यह आपको आपके अंदाज़ में समझता है, और सब कुछ लोकल, यानी आपके फ़ोन पर ही होता है। लोगो में ब है, इस शब्द का पहला अक्षर, जिससे आपकी आवाज़ निकल रही है।</string>
     <string name="who_makes">इसे कौन बनाता है</string>
-    <string name="sharad">नमस्ते, मैं शरद हूँ। मेरा पिछला काम ISRO के संस्थान IIRS में नक्शों और सैटेलाइट डेटा का था। अब कोशिश है आपकी आवाज़ को उससे बहुत छोटे सफ़र पर पहुँचाने की: आपके मुँह से टेक्स्ट फ़ील्ड तक, बीच में किसी और के सर्वर पर रुके बिना।</string>
+    <string name="sharad">नमस्ते, मैं शरद राज। मेरा काम असल दुनिया में चलने वाला AI बनाना और दूसरों को यही सिखाना है। पर अपने शब्दों के लिए मुझे ऐसा AI चाहिए था जो घर पर ही रहे: आपके मुँह से सीधे टेक्स्ट फ़ील्ड तक, किसी के सर्वर पर रुके बिना।</string>
     <string name="follow">@sharadcodes को फ़ॉलो करें</string>
     <string name="what_else">मेरे दूसरे काम देखें</string>
     <string name="keep_free">इसे मुफ़्त बनाए रखें</string>
@@ -247,7 +247,7 @@
     <string name="model_moonshine_tiny">यहाँ अंग्रेज़ी का सबसे छोटा मॉडल।</string>
     <string name="model_gigaam">रूसी भाषा के लिए बना।</string>
     <string name="later">बाद में</string>
-    <string name="author">शरद</string>
+    <string name="author">शरद राज</string>
     <string name="author_text">Local Boli मेरी बनाई हुई है · @sharadcodes</string>
     <string name="follow_me">फ़ॉलो करें</string>
 </resources>

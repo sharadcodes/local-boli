@@ -177,7 +177,7 @@
     <string name="boli_sound">бо·ли  ·  хинди</string>
     <string name="boli_meaning">Речь. А ещё говор: то, как говорят там, откуда вы родом.\n\nLocal Boli означает и то и другое. Он понимает вас так, как вы говорите, и делает это локально, на вашем телефоне. На логотипе ब, первая буква этого слова, из которой звучит ваш голос.</string>
     <string name="who_makes">Кто это делает</string>
-    <string name="sharad">Привет, я Шарад. Раньше моей работой были карты и спутниковые данные в IIRS, институте индийского космического агентства ISRO. Теперь помогаю голосу преодолеть путь намного короче: от ваших губ до текстового поля, без остановки на чужом сервере.</string>
+    <string name="sharad">Привет, я Sharad Raj. Я создаю ИИ, который работает в реальных продуктах, и учу этому других. А для собственных слов мне нужен был ИИ, который остаётся дома: от вашего голоса сразу в текстовое поле, без остановки на чужом сервере.</string>
     <string name="follow">Подписаться на @sharadcodes</string>
     <string name="what_else">Посмотрите другие мои проекты</string>
     <string name="keep_free">Чтобы оставалось бесплатным</string>
@@ -247,7 +247,7 @@
     <string name="model_moonshine_tiny">Самая маленькая английская модель в списке.</string>
     <string name="model_gigaam">Создана для русского языка.</string>
     <string name="later">Позже</string>
-    <string name="author">Sharad</string>
+    <string name="author">Sharad Raj</string>
     <string name="author_text">Я делаю Local Boli · @sharadcodes</string>
     <string name="follow_me">Подписаться</string>
 </resources>
