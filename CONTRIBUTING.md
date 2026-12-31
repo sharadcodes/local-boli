@@ -55,6 +55,9 @@ Push a tag, and GitHub Actions builds, tests, signs and publishes the APKs. The 
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
+Or on GitHub: **Releases → Draft a new release**, type a new tag such as `v0.2.0`, and publish. The APKs are added to it
+when the build is done.
+
 This needs two repository secrets, added once under **Settings → Secrets and variables → Actions**:
 
 | Secret | Value |
