@@ -3,12 +3,17 @@ package `in`.sharadraj.localboli.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -72,6 +77,31 @@ fun AboutScreen(back: () -> Unit) {
         }
         item { Card { LinkRow(tr(R.string.star), tr(R.string.star_text)) { context.open(Links.SOURCE) } } }
         item { Text("Local Boli ${BuildConfig.VERSION_NAME}", Modifier.padding(4.dp), style = MaterialTheme.typography.bodySmall, fontFamily = MonoFamily, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+/** Who makes the app, on the home screen. Opens the whole story. */
+@Composable
+fun AuthorCard(about: () -> Unit) {
+    val context = LocalContext.current
+    Card {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = about).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(Modifier.size(52.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+                Text("श", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(tr(R.string.author), style = MaterialTheme.typography.titleLarge)
+                Text(tr(R.string.author_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        FlowRow(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button({ context.open(Links.INSTAGRAM) }) { Text(tr(R.string.follow_me)) }
+            TextButton({ context.open(Links.SITE) }) { Text("sharadraj.in") }
+            TextButton({ context.open(Links.SPONSOR) }) { Text(tr(R.string.support)) }
+        }
     }
 }
 

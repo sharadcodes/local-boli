@@ -96,14 +96,10 @@ fun HomeScreen(go: (Screen) -> Unit) {
                 LinkRow(tr(R.string.ai_rewriting), if (s.ai.ready) s.ai.styleFor("")?.label(context) ?: tr(R.string.on_no_style) else tr(R.string.off)) { go(Screen.Ai) }
                 LinkRow(tr(R.string.dictionary_snippets), tr(R.string.dictionary_counts, s.dictionary.size, s.snippets.size)) { go(Screen.Words) }
                 LinkRow(tr(R.string.button_look), if (s.bubble) tr(R.string.button_on) else tr(R.string.button_off)) { go(Screen.Bubble) }
-            }
-        }
-        item {
-            Card {
                 LinkRow(tr(R.string.how_it_works), tr(R.string.how_it_works_text)) { go(Screen.Guide) }
-                LinkRow(tr(R.string.about_app), tr(R.string.about_app_text)) { go(Screen.About) }
             }
         }
+        item { AuthorCard { go(Screen.About) } }
         if (history.isNotEmpty()) {
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {

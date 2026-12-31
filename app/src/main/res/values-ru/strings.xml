@@ -31,8 +31,6 @@
     <string name="button_off">Кнопка выключена</string>
     <string name="how_it_works">Как это работает</string>
     <string name="how_it_works_text">Короткий рассказ в картинках</string>
-    <string name="about_app">О Local Boli</string>
-    <string name="about_app_text">О названии и авторе</string>
     <string name="history">История</string>
     <string name="words_minute">слов в минуту: %1$d</string>
     <string name="clear_all">Очистить</string>
@@ -249,4 +247,7 @@
     <string name="model_moonshine_tiny">Самая маленькая английская модель в списке.</string>
     <string name="model_gigaam">Создана для русского языка.</string>
     <string name="later">Позже</string>
+    <string name="author">Sharad</string>
+    <string name="author_text">Я делаю Local Boli · @sharadcodes</string>
+    <string name="follow_me">Подписаться</string>
 </resources>

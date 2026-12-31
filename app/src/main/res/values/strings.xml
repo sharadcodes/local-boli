@@ -32,8 +32,6 @@
     <string name="button_off">Button off</string>
     <string name="how_it_works">How it works</string>
     <string name="how_it_works_text">A short tour in pictures</string>
-    <string name="about_app">About Local Boli</string>
-    <string name="about_app_text">The name, and who makes it</string>
     <string name="history">History</string>
     <string name="words_minute">%1$d words a minute</string>
     <string name="clear_all">Clear all</string>
@@ -250,4 +248,7 @@
     <string name="model_moonshine_tiny">The smallest English model here.</string>
     <string name="model_gigaam">Made for Russian.</string>
     <string name="later">Later</string>
+    <string name="author">Sharad</string>
+    <string name="author_text">I make Local Boli · @sharadcodes</string>
+    <string name="follow_me">Follow</string>
 </resources>

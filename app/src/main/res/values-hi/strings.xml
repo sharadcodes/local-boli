@@ -31,8 +31,6 @@
     <string name="button_off">बटन बंद</string>
     <string name="how_it_works">यह कैसे काम करता है</string>
     <string name="how_it_works_text">तस्वीरों में छोटा सा परिचय</string>
-    <string name="about_app">Local Boli के बारे में</string>
-    <string name="about_app_text">नाम की कहानी, और इसके पीछे कौन है</string>
     <string name="history">इतिहास</string>
     <string name="words_minute">%1$d शब्द प्रति मिनट</string>
     <string name="clear_all">सब मिटाएँ</string>
@@ -249,4 +247,7 @@
     <string name="model_moonshine_tiny">यहाँ अंग्रेज़ी का सबसे छोटा मॉडल।</string>
     <string name="model_gigaam">रूसी भाषा के लिए बना।</string>
     <string name="later">बाद में</string>
+    <string name="author">शरद</string>
+    <string name="author_text">Local Boli मेरी बनाई हुई है · @sharadcodes</string>
+    <string name="follow_me">फ़ॉलो करें</string>
 </resources>

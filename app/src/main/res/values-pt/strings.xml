@@ -31,8 +31,6 @@
     <string name="button_off">Botão desativado</string>
     <string name="how_it_works">Como funciona</string>
     <string name="how_it_works_text">Um passeio rápido em imagens</string>
-    <string name="about_app">Sobre o Local Boli</string>
-    <string name="about_app_text">O nome e quem faz</string>
     <string name="history">Histórico</string>
     <string name="words_minute">%1$d palavras por minuto</string>
     <string name="clear_all">Limpar tudo</string>
@@ -249,4 +247,7 @@
     <string name="model_moonshine_tiny">O menor modelo de inglês da lista.</string>
     <string name="model_gigaam">Feito para russo.</string>
     <string name="later">Depois</string>
+    <string name="author">Sharad</string>
+    <string name="author_text">Eu faço o Local Boli · @sharadcodes</string>
+    <string name="follow_me">Seguir</string>
 </resources>
