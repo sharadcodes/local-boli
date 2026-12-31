@@ -4,6 +4,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch: # started by hand, it also tests a dictation on an emulator
 
 permissions:
   contents: read
@@ -66,6 +67,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" out/*.apk --generate-notes
 
   dictate:
+    if: github.event_name == 'workflow_dispatch'
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 25

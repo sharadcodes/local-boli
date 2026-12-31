@@ -11,7 +11,7 @@
 
 [Download](https://github.com/sharadcodes/local-boli/releases/latest) · [What it does](#what-it-does) · [Install](#install) · [Support](#who-makes-this)
 
-<img src="docs/images/listening.png" alt="The button while it listens" width="24%"> <img src="docs/images/guide.png" alt="The tour in the app" width="24%"> <img src="docs/images/look.png" alt="Making the button your own" width="24%"> <img src="docs/images/dark.png" alt="Dark mode" width="24%">
+<img src="docs/images/welcome.png" alt="Choosing your languages at the start" width="24%"> <img src="docs/images/guide.png" alt="The tour in the app" width="24%"> <img src="docs/images/look.png" alt="Making the button your own, in dark mode" width="24%"> <img src="docs/images/about.png" alt="The story of the name" width="24%">
 
 </div>
 
