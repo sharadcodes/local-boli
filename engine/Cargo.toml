@@ -1,0 +1,25 @@
+[package]
+name = "localboli-engine"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Speech engines of Local Boli (tinyasr and transcribe.cpp) and their Android bindings"
+
+[lib]
+name = "localboli"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "c2e03f26442ab2e4b9e14c3919a85eede2f86d84" }
+# The engine Handy uses: Whisper, Parakeet, Moonshine, SenseVoice, Canary, Qwen3-ASR, ... from GGUF files
+transcribe-cpp = { version = "=0.6.0", default-features = false }
+jni = "0.21"
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+# keep unwinding: a bug in recognition must become a Java exception, not kill the app
+panic = "unwind"

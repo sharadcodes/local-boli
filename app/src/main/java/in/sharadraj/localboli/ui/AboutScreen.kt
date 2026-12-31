@@ -1,0 +1,95 @@
+package `in`.sharadraj.localboli.ui
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import `in`.sharadraj.localboli.BuildConfig
+import `in`.sharadraj.localboli.R
+import java.text.NumberFormat
+
+object Links {
+    const val SPONSOR = "https://github.com/sponsors/sharadcodes"
+    const val INSTAGRAM = "https://www.instagram.com/sharadcodes/"
+    const val SITE = "https://sharadraj.in"
+    const val SOURCE = "https://github.com/sharadcodes/local-boli"
+}
+
+fun Context.open(url: String) {
+    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+@Composable
+fun AboutScreen(back: () -> Unit) {
+    val context = LocalContext.current
+    Page(tr(R.string.about), back) {
+        item {
+            Card {
+                Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Logo(Modifier.size(112.dp))
+                    Text("बोली", style = MaterialTheme.typography.displaySmall)
+                    Text(tr(R.string.boli_sound), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        tr(R.string.boli_meaning),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            }
+        }
+        item { Section(tr(R.string.who_makes)) }
+        item {
+            Card {
+                Text(
+                    tr(R.string.sharad),
+                    Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge,
+                )
+                LinkRow(tr(R.string.follow), "Instagram") { context.open(Links.INSTAGRAM) }
+                LinkRow(tr(R.string.what_else), "sharadraj.in") { context.open(Links.SITE) }
+            }
+        }
+        item { Section(tr(R.string.keep_free)) }
+        item {
+            Card(color = MaterialTheme.colorScheme.secondaryContainer) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(tr(R.string.keep_free_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Button({ context.open(Links.SPONSOR) }) { Text(tr(R.string.support_github)) }
+                }
+            }
+        }
+        item { Card { LinkRow(tr(R.string.star), tr(R.string.star_text)) { context.open(Links.SOURCE) } } }
+        item { Text("Local Boli ${BuildConfig.VERSION_NAME}", Modifier.padding(4.dp), style = MaterialTheme.typography.bodySmall, fontFamily = MonoFamily, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+/** Shown once, after the app has proved useful. Either answer puts it away for good. */
+@Composable
+fun ThanksCard(words: Int, minutesSaved: Int, answered: () -> Unit) {
+    val context = LocalContext.current
+    Card(color = MaterialTheme.colorScheme.secondaryContainer) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(tr(R.string.thanks_title, NumberFormat.getIntegerInstance().format(words)), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Text(
+                tr(R.string.thanks_text, minutesSaved),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button({ answered(); context.open(Links.SPONSOR) }) { Text(tr(R.string.support)) }
+                TextButton(answered) { Text(tr(R.string.no_thanks)) }
+            }
+        }
+    }
+}

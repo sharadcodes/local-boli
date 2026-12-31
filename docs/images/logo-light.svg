@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="144" viewBox="19 28 72 56" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="The letter ba with sound coming from it">
+<style>.s path{transform-box:fill-box;transform-origin:center;animation:s 1.1s ease-in-out infinite alternate}@keyframes s{from{transform:scaleY(.55)}to{transform:scaleY(1.5)}}@media (prefers-reduced-motion:reduce){.s path{animation:none}}</style>
+<g stroke="#14171C"><path d="M24 34H84M60 34V78"/><circle cx="45" cy="57" r="13"/><path d="M36.500 48.500L53.500 65.500"/></g>
+<g class="s" stroke="#E69500"><path d="M72 49V65" style="animation-delay:0s"/><path d="M84 53V61" style="animation-delay:0.25s"/></g>
+</svg>

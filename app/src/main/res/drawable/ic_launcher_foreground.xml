@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- ba, the first letter of the Hindi word boli (speech), with sound coming from it -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.85" android:scaleY="0.85" android:translateY="-1.5">
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M24,34H84M60,34V78M45,44a13,13 0,1 1,0 26a13,13 0,1 1,0 -26M36.5,48.5L53.5,65.5" />
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFB020" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M72,49V65M84,53V61" />
+    </group>
+</vector>

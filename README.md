@@ -1,1 +1,110 @@
-# local-boli
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo-light.svg" alt="" width="168">
+</picture>
+
+# Local Boli
+
+**Talk instead of typing, in any Android app. Your voice never leaves your phone.**
+
+[Download](https://github.com/sharadcodes/local-boli/releases/latest) · [What it does](#what-it-does) · [Install](#install) · [Support](#who-makes-this)
+
+<img src="docs/images/listening.png" alt="The button while it listens" width="24%"> <img src="docs/images/guide.png" alt="The tour in the app" width="24%"> <img src="docs/images/look.png" alt="Making the button your own" width="24%"> <img src="docs/images/dark.png" alt="Dark mode" width="24%">
+
+</div>
+
+A small button floats next to your keyboard. Tap it, say what you want to write, tap again. The text appears where your
+cursor is, in WhatsApp, Gmail, your browser or your notes.
+
+The usual dictation apps send your voice to a server and ask for an account. Local Boli does the listening on the phone.
+It works in airplane mode, and it is free.
+
+## Why the name
+
+> **बोली** *(bo·lee)*, Hindi: speech. Also a dialect, the way people talk where you are from.
+
+*Local Boli* means both. It understands you the way you speak, and it does so locally. The logo is **ब**, the first
+letter of the word, with your voice coming out of it.
+
+## What it does
+
+**Writes**
+- Tap to start and finish, or hold the button like a walkie-talkie
+- Shows the words while you speak
+- Understands 73 languages with small packs, and tells yours apart by itself
+- Removes "um" and "uh", and turns "new line" into a new line
+
+**Learns your words**
+- Dictionary for names and terms
+- Snippets: say "my address" and get the whole address
+
+**Rewrites, if you want it to**
+- Connect any OpenAI-compatible server: OpenAI, Groq, OpenRouter, Gemini, or Ollama on your own computer
+- Styles such as Clean up, Professional, Email, Shorter and Hinglish, plus your own
+- Remembers the style for each app
+- Select text and say how to change it
+
+**Looks the way you like**
+- Size, colour, shape, icon and transparency of the button
+- Light and dark, in English, हिन्दी, Español, Português, Français, Deutsch and Русский
+
+Everything beyond plain dictation is optional and can be switched off.
+
+## Install
+
+1. Download `local-boli-arm64.apk` from the [latest release](https://github.com/sharadcodes/local-boli/releases/latest) and open it on your phone (Android 9 or later).
+2. Open Local Boli, check your languages and download the speech model. About 35 MB, once.
+3. Allow the microphone, then switch on Local Boli under Accessibility.
+
+**"Restricted setting"?** Android says this about apps from outside the Play Store. Open the phone's settings for the
+Local Boli app, tap **⋮** at the top right, choose **Allow restricted settings**, and try again.
+
+## Choose your model
+
+The default is [TinyASR](https://github.com/dkaraush/tinyasr): about 32 MB for a group of languages, and quick on
+ordinary phones. For more accuracy, or other languages, pick one of these from the catalog of
+[Handy](https://github.com/cjpais/Handy). You can also add your own `.gguf` file.
+
+| Model | Good for | Download |
+| --- | --- | --- |
+| Parakeet Unified 0.6B | English | 477 MB |
+| Parakeet TDT 0.6B v3, Parakeet Ultra | 25 European languages | 485 MB |
+| Cohere Transcribe 2 Nano | 14 major languages | 335 MB |
+| Qwen3-ASR 0.6B | Chinese and Asian languages mixed with English | 590 MB |
+| Nemotron Streaming 3.5 | Live text in 32 languages | 496 MB |
+| Whisper Large v3 Turbo, Small, Base | The most languages | 64 to 536 MB |
+| Parakeet 110M, Canary 180M, SenseVoice, Moonshine, GigaAM | Smaller and specialized | 50 to 206 MB |
+
+## Privacy
+
+- Sound is processed in memory and never stored or sent.
+- The internet is used for downloading models, and for AI rewriting if you turn it on. Then the text goes to the server you chose, and to nobody else.
+- The accessibility service is how the button can appear over other apps and write into them. It looks at the field you are writing in, and leaves password fields alone.
+- History stays on the phone and can be switched off. API keys are stored encrypted.
+- No analytics, no ads, no account.
+
+## Who makes this
+
+Hi, I'm **Sharad**. I used to work with maps and satellite data at IIRS, part of India's space agency ISRO. Now I'm trying
+to get your voice across a much shorter distance: from your mouth to a text field, without a stop at someone's server.
+
+If Local Boli saves you ten minutes of typing, here are three ways to give one back:
+
+| | |
+| --- | --- |
+| **Ten seconds** | Star this repository. It is how other people find it. |
+| **One tap** | Follow [@sharadcodes on Instagram](https://www.instagram.com/sharadcodes/) and see what I make next at [sharadraj.in](https://sharadraj.in). |
+| **One coffee** | [Sponsor me on GitHub](https://github.com/sponsors/sharadcodes). It keeps the app free for everyone, with no ads. |
+
+## Take part
+
+Translations, bug reports and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build the app and
+where things are.
+
+Ideas for later: a Quick Settings tile, recognition on your own server, and spoken commands in more languages.
+
+## License
+
+[Apache 2.0](LICENSE). What the app is built on, and the licenses of the models, are in [THIRD_PARTY.md](THIRD_PARTY.md).

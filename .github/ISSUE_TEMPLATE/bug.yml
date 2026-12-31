@@ -1,0 +1,14 @@
+name: Something doesn't work
+description: Tell us what happened
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, and what did you expect?, placeholder: "I tapped the button in WhatsApp, spoke, and nothing was written." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Phone and Android version, placeholder: "Pixel 8, Android 16" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Speech model and language, placeholder: "TinyASR, Hindi" }
+  - type: input
+    attributes: { label: App you were writing in, placeholder: "WhatsApp" }

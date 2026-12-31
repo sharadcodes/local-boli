@@ -1,0 +1,1026 @@
+{
+ "shared": {
+  "voice": {
+   "file": "silero_vad.onnx",
+   "size": 1936861,
+   "sha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/silero_vad.onnx.gz"
+  },
+  "language": {
+   "file": "tinylid.bin",
+   "size": 3878012,
+   "sha256": "3c5a84e8ef21c8245f07a9fe1f3ea2c0bf1366b2a2db7ecc26668d491ecf8e79",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinylid.bin.gz"
+  },
+  "paragraphs": {
+   "file": "tinypar.tpar",
+   "size": 714848,
+   "sha256": "e8b35212b43fd673de7fd86ced813fe44a2b126132a52b1c394d227e04917f4c",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinypar.tpar.gz"
+  }
+ },
+ "packs": [
+  {
+   "id": "am",
+   "languages": [
+    "am"
+   ],
+   "size": 36730123,
+   "sha256": "51a75b6df8bdc1b1d220015c5a9849499dfe63b8e1c59b7e9d4fa5777f6bb827",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/am.tzf.gz"
+  },
+  {
+   "id": "ar",
+   "languages": [
+    "ar"
+   ],
+   "size": 31288207,
+   "sha256": "5fe1ead077de58c3ad899b9ca8f25bf64797872ca8f8a380d41a8ed927e8cbb4",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/ar.tzf.gz"
+  },
+  {
+   "id": "be",
+   "languages": [
+    "be"
+   ],
+   "size": 36771925,
+   "sha256": "550c75a2e67f7d9a8f9a294a30d174ea3d4e6823035ce7905581f034c406f744",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/be.tzf.gz"
+  },
+  {
+   "id": "bg-sr-hr-bs-sl-mk",
+   "languages": [
+    "bg",
+    "sr",
+    "hr",
+    "bs",
+    "sl",
+    "mk"
+   ],
+   "size": 36792926,
+   "sha256": "633afa5ce0d5f8395bf340c40d74135e8c688e9039d7a29b2f3793ceb1fe55a9",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/bg-sr-hr-bs-sl-mk.tzf.gz"
+  },
+  {
+   "id": "bn",
+   "languages": [
+    "bn"
+   ],
+   "size": 35834382,
+   "sha256": "acf676cdf33b97072f83224a5af7af105f1a4d86d7e448b6a4afc5d387cba791",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/bn.tzf.gz"
+  },
+  {
+   "id": "el",
+   "languages": [
+    "el"
+   ],
+   "size": 35845004,
+   "sha256": "d3f8672c1908d2bcc34c92ee33b32ea89deea0c0e94559b923d5b4a7f3cc2361",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/el.tzf.gz"
+  },
+  {
+   "id": "en-es-it-pt",
+   "languages": [
+    "en",
+    "es",
+    "it",
+    "pt"
+   ],
+   "size": 32201841,
+   "sha256": "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-es-it-pt.tzf.gz"
+  },
+  {
+   "id": "en-fa",
+   "languages": [
+    "en",
+    "fa"
+   ],
+   "size": 30111631,
+   "sha256": "026ec5da9f9eede7619f2c18e1fe2766a389dd6368f998572d2edc7cb9e36411",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-fa.tzf.gz"
+  },
+  {
+   "id": "en-km",
+   "languages": [
+    "en",
+    "km"
+   ],
+   "size": 30127841,
+   "sha256": "3c967ecf85208ef859f8610084df306b844f01a82f072aeda1413f960774d590",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-km.tzf.gz"
+  },
+  {
+   "id": "en-ru-uk",
+   "languages": [
+    "en",
+    "ru",
+    "uk"
+   ],
+   "size": 33400935,
+   "sha256": "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-ru-uk.tzf.gz"
+  },
+  {
+   "id": "fa",
+   "languages": [
+    "fa"
+   ],
+   "size": 35815700,
+   "sha256": "aaec798b1752cac92070a21f76ade1eb5773d118990345006f92891978a81514",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/fa.tzf.gz"
+  },
+  {
+   "id": "fr-de",
+   "languages": [
+    "fr",
+    "de"
+   ],
+   "size": 32274593,
+   "sha256": "bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/fr-de.tzf.gz"
+  },
+  {
+   "id": "gu-bn-pa-si-or-as",
+   "languages": [
+    "gu",
+    "bn",
+    "pa",
+    "si",
+    "or",
+    "as"
+   ],
+   "size": 38290793,
+   "sha256": "5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/gu-bn-pa-si-or-as.tzf.gz"
+  },
+  {
+   "id": "he",
+   "languages": [
+    "he"
+   ],
+   "size": 37799563,
+   "sha256": "dcda824d137c690816796803af6dfccaab82beb3a1d9387e446803b12aa2d365",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/he.tzf.gz"
+  },
+  {
+   "id": "hi-mr-ur",
+   "languages": [
+    "hi",
+    "mr",
+    "ur"
+   ],
+   "size": 31845599,
+   "sha256": "5f537351717b1770462a9d5b5c073e02a8f861b7610afcf517f7b7127cff3840",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/hi-mr-ur.tzf.gz"
+  },
+  {
+   "id": "hu-fi-et",
+   "languages": [
+    "hu",
+    "fi",
+    "et"
+   ],
+   "size": 37774766,
+   "sha256": "1a9748a89206e1dd0d34111d36e9c26e6ce81118da9258287601adcaaebca353",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/hu-fi-et.tzf.gz"
+  },
+  {
+   "id": "id-ms",
+   "languages": [
+    "id",
+    "ms"
+   ],
+   "size": 31307751,
+   "sha256": "6182c427226c7ac59e92690fb86cde8414eba8ecb41af1d048bfb19d0e552756",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/id-ms.tzf.gz"
+  },
+  {
+   "id": "ja",
+   "languages": [
+    "ja"
+   ],
+   "size": 38764152,
+   "sha256": "a45ae9ceefd835f445129186d305162ee40a2c7603b2c8bd762e4a51cbb303d7",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/ja.tzf.gz"
+  },
+  {
+   "id": "ka-hy",
+   "languages": [
+    "ka",
+    "hy"
+   ],
+   "size": 36813389,
+   "sha256": "28977ea8f4dae34968e1bc8f717dc8c34773fdbad97e5991c4fa369e22e5d73b",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/ka-hy.tzf.gz"
+  },
+  {
+   "id": "kk-ky",
+   "languages": [
+    "kk",
+    "ky"
+   ],
+   "size": 37766871,
+   "sha256": "8cebf29c2f128fbbeed46a93681f47303dc80d0418a723671ba56fe2c2da1f06",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/kk-ky.tzf.gz"
+  },
+  {
+   "id": "ko",
+   "languages": [
+    "ko"
+   ],
+   "size": 37771646,
+   "sha256": "90628502ceb88b0d06f7d47a0d01f2a2c5be7ff5df940050c8a58837396a24f0",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/ko.tzf.gz"
+  },
+  {
+   "id": "ku",
+   "languages": [
+    "ku"
+   ],
+   "size": 36787172,
+   "sha256": "9036cad19914bbdef6e57e75632c397bfea8a38fa2c247ac07098deb73e4b04a",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/ku.tzf.gz"
+  },
+  {
+   "id": "lt-lv",
+   "languages": [
+    "lt",
+    "lv"
+   ],
+   "size": 36807639,
+   "sha256": "908d833e27a77289c20ff114b9567e45836d33eb7b79af037df649906b7d6991",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/lt-lv.tzf.gz"
+  },
+  {
+   "id": "mn",
+   "languages": [
+    "mn"
+   ],
+   "size": 36715471,
+   "sha256": "4ad0c074a4996f2e7de27a96504b5967fb53dc218b1c701c7c7b34d87f50f295",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/mn.tzf.gz"
+  },
+  {
+   "id": "my",
+   "languages": [
+    "my"
+   ],
+   "size": 35838550,
+   "sha256": "d0deec7b8c745e5f66424c3b98e745d300b0c5f881372a040216dfcbdffda7ce",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/my.tzf.gz"
+  },
+  {
+   "id": "nl-sv-no-da-is-af",
+   "languages": [
+    "nl",
+    "sv",
+    "no",
+    "da",
+    "is",
+    "af"
+   ],
+   "size": 38278216,
+   "sha256": "f3953e13b986071c11fc333ae6d9ca973fc0a67e9364fb5203e4ac7082e8d234",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/nl-sv-no-da-is-af.tzf.gz"
+  },
+  {
+   "id": "pl-cs-sk",
+   "languages": [
+    "pl",
+    "cs",
+    "sk"
+   ],
+   "size": 31813790,
+   "sha256": "571550b959e5214de3d8426db75cf108eda63bb532795200c32f0838fbb91849",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/pl-cs-sk.tzf.gz"
+  },
+  {
+   "id": "ro-sq",
+   "languages": [
+    "ro",
+    "sq"
+   ],
+   "size": 36809390,
+   "sha256": "3ded1e7a2330cf38ebabbf1521d90f91ab6f3c32fbf01be009910fc190546d91",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/ro-sq.tzf.gz"
+  },
+  {
+   "id": "ta-te-kn-ml",
+   "languages": [
+    "ta",
+    "te",
+    "kn",
+    "ml"
+   ],
+   "size": 38749394,
+   "sha256": "650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/ta-te-kn-ml.tzf.gz"
+  },
+  {
+   "id": "tg",
+   "languages": [
+    "tg"
+   ],
+   "size": 36742404,
+   "sha256": "33eaf337b15c98673606e8865be06aa5847c329aed16fd623ac80cdf46592785",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tg.tzf.gz"
+  },
+  {
+   "id": "th-lo",
+   "languages": [
+    "th",
+    "lo"
+   ],
+   "size": 36804890,
+   "sha256": "eb8454822468b5d6b84846cd51ad92b1714278d435cefb818f8b43de68916e5c",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/th-lo.tzf.gz"
+  },
+  {
+   "id": "tk",
+   "languages": [
+    "tk"
+   ],
+   "size": 36778359,
+   "sha256": "17c8a03f92f6a80f3d20536fea81b685b8fe801f7b2226c767cf0f27fb27c967",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tk.tzf.gz"
+  },
+  {
+   "id": "tr-az",
+   "languages": [
+    "tr",
+    "az"
+   ],
+   "size": 31313514,
+   "sha256": "84120b4649fa4d0d44888ef149d03cac9e4cdfd895d3dd17739f07cc63c85f67",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tr-az.tzf.gz"
+  },
+  {
+   "id": "tt-ba",
+   "languages": [
+    "tt",
+    "ba"
+   ],
+   "size": 37754690,
+   "sha256": "ef115fb5378a2dfed47504c39383fb64a57561fdc417044e1732a2959b7feb7c",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tt-ba.tzf.gz"
+  },
+  {
+   "id": "uz",
+   "languages": [
+    "uz"
+   ],
+   "size": 34192850,
+   "sha256": "525696fb30a35ca5adb5615faec55553f451b9c2aa5401b33fa15bec2ae833b6",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/uz.tzf.gz"
+  },
+  {
+   "id": "vi",
+   "languages": [
+    "vi"
+   ],
+   "size": 36794081,
+   "sha256": "3181dd5e2382c447fb09e204b90dd43f5cf93d44dab32ee20bb2b162cee139bb",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/vi.tzf.gz"
+  },
+  {
+   "id": "yue",
+   "languages": [
+    "yue"
+   ],
+   "size": 39728127,
+   "sha256": "8e7cce5aed5c546930259bb7f0eb5073b72194c2a403775b5b30e00c32fec29e",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/yue.tzf.gz"
+  },
+  {
+   "id": "zh",
+   "languages": [
+    "zh"
+   ],
+   "size": 37248441,
+   "sha256": "5c381dab6ed388ac485c957835e3fe0d67edaebf00c98163b0666dabab478eea",
+   "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/zh.tzf.gz"
+  }
+ ],
+ "models": [
+  {
+   "id": "parakeet-unified-en-0.6b",
+   "name": "Parakeet Unified English 0.6B",
+   "about": "Best English dictation. Shows text as you speak on fast phones.",
+   "languages": [
+    "en"
+   ],
+   "size": 477274496,
+   "sha256": "a8bf3de2b393bd14ead5a858c3748d5e3b07a20fdeabdd3b498fba4f463fa929",
+   "license": "other",
+   "live": true,
+   "url": "https://huggingface.co/handy-computer/parakeet-unified-en-0.6b-gguf/resolve/7e948f21b7bdbac698d3318db9d350f1096f3b6c/parakeet-unified-en-0.6b-Q4_K_M.gguf"
+  },
+  {
+   "id": "parakeet-tdt-0.6b-v3",
+   "name": "Parakeet TDT 0.6B v3",
+   "about": "Fast and accurate in 25 European languages.",
+   "languages": [
+    "bg",
+    "hr",
+    "cs",
+    "da",
+    "nl",
+    "en",
+    "et",
+    "fi",
+    "fr",
+    "de",
+    "el",
+    "hu",
+    "it",
+    "lv",
+    "lt",
+    "mt",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "sk",
+    "sl",
+    "es",
+    "sv",
+    "uk"
+   ],
+   "size": 485425504,
+   "sha256": "b68557be1e3c40207fd7c4bd9d63f1d3316b963f15325bfb0cc16a8bb0ffd181",
+   "license": "cc-by-4.0",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v3-gguf/resolve/85ac09ea12fc4b1112fa76810059364bc6adc9de/parakeet-tdt-0.6b-v3-Q4_K_M.gguf"
+  },
+  {
+   "id": "parakeet-ultra",
+   "name": "Parakeet Ultra",
+   "about": "Most accurate of the Parakeets in 25 European languages.",
+   "languages": [
+    "en",
+    "de",
+    "fr",
+    "es",
+    "it",
+    "pt",
+    "ru",
+    "uk",
+    "hr",
+    "sl",
+    "lv",
+    "lt",
+    "et",
+    "fi",
+    "sv",
+    "da",
+    "nl",
+    "pl",
+    "cs",
+    "sk",
+    "hu",
+    "ro",
+    "bg",
+    "el",
+    "mt"
+   ],
+   "size": 486280096,
+   "sha256": "c69b7a5f9071a7afd8a1818ef7ae542c386c4b01ed0cac380c19a99947646bf9",
+   "license": "cc-by-4.0",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/parakeet-ultra-gguf/resolve/39eeb55181f0d354fd934f06e92fd8d5037fed8e/parakeet-ultra-Q4_K_M.gguf"
+  },
+  {
+   "id": "parakeet-tdt_ctc-110m",
+   "name": "Parakeet TDT-CTC 110M",
+   "about": "Small English model that answers almost at once.",
+   "languages": [
+    "en"
+   ],
+   "size": 135373280,
+   "sha256": "7dd44c74a331d788a4e5f8b16913b3feb29ced22cf5613aad0e0f6cd30516296",
+   "license": "cc-by-4.0",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/parakeet-tdt_ctc-110m-gguf/resolve/9d66d34f9e1594075c5dd72c90c0f4c321b29f21/parakeet-tdt_ctc-110m-Q8_0.gguf"
+  },
+  {
+   "id": "cohere-transcribe-2.0-nano",
+   "name": "Cohere Transcribe 2 Nano",
+   "about": "Accurate in 14 major languages for its size.",
+   "languages": [
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es",
+    "pt",
+    "el",
+    "nl",
+    "pl",
+    "zh",
+    "ja",
+    "ko",
+    "vi",
+    "ar"
+   ],
+   "size": 334728224,
+   "sha256": "96685bb54510d43e6cd7c729d02931a232466721cc4de3cec5d5d4f3438bcf81",
+   "license": "apache-2.0",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q4_K_M.gguf"
+  },
+  {
+   "id": "nemotron-3.5-asr-streaming-0.6b",
+   "name": "Nemotron Streaming 3.5",
+   "about": "Shows text as you speak in 32 languages. Needs a fast phone.",
+   "languages": [
+    "en-US",
+    "en-GB",
+    "es-US",
+    "es-ES",
+    "fr-FR",
+    "fr-CA",
+    "it-IT",
+    "pt-BR",
+    "pt-PT",
+    "nl-NL",
+    "de-DE",
+    "tr-TR",
+    "ru-RU",
+    "ar-AR",
+    "hi-IN",
+    "ja-JP",
+    "ko-KR",
+    "vi-VN",
+    "uk-UA",
+    "pl-PL",
+    "sv-SE",
+    "cs-CZ",
+    "nb-NO",
+    "da-DK",
+    "bg-BG",
+    "fi-FI",
+    "hr-HR",
+    "sk-SK",
+    "zh-CN",
+    "hu-HU",
+    "ro-RO",
+    "et-EE"
+   ],
+   "size": 495831520,
+   "sha256": "41c99fa5fb6f3d35f68e79adc3e755eca2232a8d921178bd647b71194792b8fd",
+   "license": "other",
+   "live": true,
+   "url": "https://huggingface.co/handy-computer/nemotron-3.5-asr-streaming-0.6b-gguf/resolve/6d44e540bc31b0de1dbe174a3cea87f53a7f22fb/nemotron-3.5-asr-streaming-0.6b-Q4_K_M.gguf"
+  },
+  {
+   "id": "Qwen3-ASR-0.6B",
+   "name": "Qwen3-ASR 0.6B",
+   "about": "Strong in Chinese and Asian languages mixed with English.",
+   "languages": [
+    "zh",
+    "en",
+    "yue",
+    "ar",
+    "de",
+    "fr",
+    "es",
+    "pt",
+    "id",
+    "it",
+    "ko",
+    "ru",
+    "th",
+    "vi",
+    "ja",
+    "tr",
+    "hi",
+    "ms",
+    "nl",
+    "sv",
+    "da",
+    "fi",
+    "pl",
+    "cs",
+    "fil",
+    "fa",
+    "el",
+    "ro",
+    "hu",
+    "mk"
+   ],
+   "size": 589560480,
+   "sha256": "5b58f32a58ffa2c8783e0b0963485623e286e6272d953dfc9e28bc3447dee0c0",
+   "license": "apache-2.0",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf/resolve/e4e16599b900eb0cb36e524514756bb92eb092b7/Qwen3-ASR-0.6B-Q4_K_M.gguf"
+  },
+  {
+   "id": "whisper-large-v3-turbo",
+   "name": "Whisper Large v3 Turbo",
+   "about": "Most languages, high accuracy. Slow: expect to wait on most phones.",
+   "languages": [
+    "af",
+    "am",
+    "ar",
+    "as",
+    "az",
+    "ba",
+    "be",
+    "bg",
+    "bn",
+    "bo",
+    "br",
+    "bs",
+    "ca",
+    "cs",
+    "cy",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "et",
+    "eu",
+    "fa",
+    "fi",
+    "fo",
+    "fr",
+    "gl",
+    "gu",
+    "haw",
+    "ha",
+    "he",
+    "hi",
+    "hr",
+    "ht",
+    "hu",
+    "hy",
+    "id",
+    "is",
+    "it",
+    "ja",
+    "jw",
+    "ka",
+    "kk",
+    "km",
+    "kn",
+    "ko",
+    "la",
+    "lb",
+    "ln",
+    "lo",
+    "lt",
+    "lv",
+    "mg",
+    "mi",
+    "mk",
+    "ml",
+    "mn",
+    "mr",
+    "ms",
+    "mt",
+    "my",
+    "ne",
+    "nl",
+    "nn",
+    "no",
+    "oc",
+    "pa",
+    "pl",
+    "ps",
+    "pt",
+    "ro",
+    "ru",
+    "sa",
+    "sd",
+    "si",
+    "sk",
+    "sl",
+    "sn",
+    "so",
+    "sq",
+    "sr",
+    "su",
+    "sv",
+    "sw",
+    "ta",
+    "te",
+    "tg",
+    "th",
+    "tk",
+    "tl",
+    "tr",
+    "tt",
+    "uk",
+    "ur",
+    "uz",
+    "vi",
+    "yi",
+    "yo",
+    "yue",
+    "zh"
+   ],
+   "size": 536069696,
+   "sha256": "c6e172d0074f0fa9440b88247854b50643cd4bb58b8515c797bbed16d858c7df",
+   "license": "mit",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/whisper-large-v3-turbo-gguf/resolve/18ada752005f5fddef499256f9a458d0b37a203a/whisper-large-v3-turbo-Q4_K_M.gguf"
+  },
+  {
+   "id": "whisper-small",
+   "name": "Whisper Small",
+   "about": "Widest language choice in a smaller file.",
+   "languages": [
+    "af",
+    "am",
+    "ar",
+    "as",
+    "az",
+    "ba",
+    "be",
+    "bg",
+    "bn",
+    "bo",
+    "br",
+    "bs",
+    "ca",
+    "cs",
+    "cy",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "et",
+    "eu",
+    "fa",
+    "fi",
+    "fo",
+    "fr",
+    "gl",
+    "gu",
+    "haw",
+    "ha",
+    "he",
+    "hi",
+    "hr",
+    "ht",
+    "hu",
+    "hy",
+    "id",
+    "is",
+    "it",
+    "ja",
+    "jw",
+    "ka",
+    "kk",
+    "km",
+    "kn",
+    "ko",
+    "la",
+    "lb",
+    "ln",
+    "lo",
+    "lt",
+    "lv",
+    "mg",
+    "mi",
+    "mk",
+    "ml",
+    "mn",
+    "mr",
+    "ms",
+    "mt",
+    "my",
+    "ne",
+    "nl",
+    "nn",
+    "no",
+    "oc",
+    "pa",
+    "pl",
+    "ps",
+    "pt",
+    "ro",
+    "ru",
+    "sa",
+    "sd",
+    "si",
+    "sk",
+    "sl",
+    "sn",
+    "so",
+    "sq",
+    "sr",
+    "su",
+    "sv",
+    "sw",
+    "ta",
+    "te",
+    "tg",
+    "th",
+    "tk",
+    "tl",
+    "tr",
+    "tt",
+    "uk",
+    "ur",
+    "uz",
+    "vi",
+    "yi",
+    "yo",
+    "zh"
+   ],
+   "size": 193749056,
+   "sha256": "326cd00c3e7217c751667c7c1600eaf7e0de174e186ca2c16b4bf590251c3c3b",
+   "license": "apache-2.0",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/whisper-small-gguf/resolve/c0214bd34be9296695486f838e0142f900803159/whisper-small-Q5_K_M.gguf"
+  },
+  {
+   "id": "whisper-base",
+   "name": "Whisper Base",
+   "about": "Tiny Whisper for older phones. Makes more mistakes.",
+   "languages": [
+    "af",
+    "am",
+    "ar",
+    "as",
+    "az",
+    "ba",
+    "be",
+    "bg",
+    "bn",
+    "bo",
+    "br",
+    "bs",
+    "ca",
+    "cs",
+    "cy",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "et",
+    "eu",
+    "fa",
+    "fi",
+    "fo",
+    "fr",
+    "gl",
+    "gu",
+    "haw",
+    "ha",
+    "he",
+    "hi",
+    "hr",
+    "ht",
+    "hu",
+    "hy",
+    "id",
+    "is",
+    "it",
+    "ja",
+    "jw",
+    "ka",
+    "kk",
+    "km",
+    "kn",
+    "ko",
+    "la",
+    "lb",
+    "ln",
+    "lo",
+    "lt",
+    "lv",
+    "mg",
+    "mi",
+    "mk",
+    "ml",
+    "mn",
+    "mr",
+    "ms",
+    "mt",
+    "my",
+    "ne",
+    "nl",
+    "nn",
+    "no",
+    "oc",
+    "pa",
+    "pl",
+    "ps",
+    "pt",
+    "ro",
+    "ru",
+    "sa",
+    "sd",
+    "si",
+    "sk",
+    "sl",
+    "sn",
+    "so",
+    "sq",
+    "sr",
+    "su",
+    "sv",
+    "sw",
+    "ta",
+    "te",
+    "tg",
+    "th",
+    "tk",
+    "tl",
+    "tr",
+    "tt",
+    "uk",
+    "ur",
+    "uz",
+    "vi",
+    "yi",
+    "yo",
+    "zh"
+   ],
+   "size": 63786048,
+   "sha256": "8e0feb7bc35780353cf31821018e601bb7b7cff6c9a0e17ada5a5db23f4db867",
+   "license": "apache-2.0",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/whisper-base-gguf/resolve/e0f69524f648720eca44c024d1d0dbb7027d1fa0/whisper-base-Q5_K_M.gguf"
+  },
+  {
+   "id": "SenseVoiceSmall",
+   "name": "SenseVoice Small",
+   "about": "Very fast Chinese, Japanese and Korean.",
+   "languages": [
+    "zh",
+    "yue",
+    "en",
+    "ja",
+    "ko"
+   ],
+   "size": 172474880,
+   "sha256": "622a819ef9b37dc5506f0079ddedca6ec22e272bb9b4fe950d8f13422d1ccd0b",
+   "license": "other",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/SenseVoiceSmall-gguf/resolve/4a08b8e900b38a977e32eb08d5d0697d6e72ba04/SenseVoiceSmall-Q5_K_M.gguf"
+  },
+  {
+   "id": "canary-180m-flash",
+   "name": "Canary 180M Flash",
+   "about": "Small and quick for English, German, Spanish and French.",
+   "languages": [
+    "en",
+    "de",
+    "es",
+    "fr"
+   ],
+   "size": 158704416,
+   "sha256": "73c4861a43fe848cc7a64c179c08da04e985efac03f3e4684a3f5e94a1bb33fe",
+   "license": "cc-by-4.0",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/canary-180m-flash-gguf/resolve/46b86384d1db59108d6e060a0fc00924cb58499f/canary-180m-flash-Q5_K_M.gguf"
+  },
+  {
+   "id": "moonshine-streaming-small",
+   "name": "Moonshine Streaming Small",
+   "about": "Light English model.",
+   "languages": [
+    "en"
+   ],
+   "size": 198506848,
+   "sha256": "d03670f69629b649085d0f44a63d97668b4119117cc9611a4e4ad94341713dfc",
+   "license": "mit",
+   "live": true,
+   "url": "https://huggingface.co/handy-computer/moonshine-streaming-small-gguf/resolve/41444173ed8210852a883e046fadcfba3e7bfbae/moonshine-streaming-small-Q8_0.gguf"
+  },
+  {
+   "id": "moonshine-streaming-tiny",
+   "name": "Moonshine Streaming Tiny",
+   "about": "The smallest English model here.",
+   "languages": [
+    "en"
+   ],
+   "size": 50462816,
+   "sha256": "930e4622ad3a24158b91406c30c977fa6a26b34cb32d6ac3e57cfb23383a869e",
+   "license": "mit",
+   "live": true,
+   "url": "https://huggingface.co/handy-computer/moonshine-streaming-tiny-gguf/resolve/85ddff612fa3a2cf40b2f745abcfa90ef82f293b/moonshine-streaming-tiny-Q8_0.gguf"
+  },
+  {
+   "id": "gigaam-v3-e2e-rnnt",
+   "name": "GigaAM v3 E2E-RNN-T",
+   "about": "Made for Russian.",
+   "languages": [
+    "ru"
+   ],
+   "size": 206392736,
+   "sha256": "0f5969b05f7e196e8922e243c64963132025a5ae7ec2f83d028ae120d201594f",
+   "license": "mit",
+   "live": false,
+   "url": "https://huggingface.co/handy-computer/gigaam-v3-e2e-rnnt-gguf/resolve/f719d70812344f4d0fb8c11c0887b190501a7465/gigaam-v3-e2e-rnnt-Q5_K_M.gguf"
+  }
+ ]
+}
