@@ -24,11 +24,7 @@
     <string name="ai_rewriting">AI से सुधार</string>
     <string name="on_no_style">चालू, कोई शैली नहीं</string>
     <string name="off">बंद</string>
-    <string name="dictionary_snippets">शब्दकोश और स्निपेट</string>
     <string name="dictionary_counts">शब्द: %1$d · स्निपेट: %2$d</string>
-    <string name="button_look">बटन और रूप</string>
-    <string name="button_on">बटन चालू</string>
-    <string name="button_off">बटन बंद</string>
     <string name="how_it_works">यह कैसे काम करता है</string>
     <string name="how_it_works_text">तस्वीरों में छोटा सा परिचय</string>
     <string name="history">इतिहास</string>
@@ -107,7 +103,6 @@
     <string name="write">यह लिखें</string>
     <string name="heard_as">अक्सर ऐसा सुना जाता है (वैकल्पिक)</string>
     <string name="commas">एक से ज़्यादा हों तो कॉमा लगाएँ</string>
-    <string name="app">ऐप</string>
     <string name="app_language">ऐप की भाषा</string>
     <string name="like_phone">फ़ोन जैसी</string>
     <string name="appearance">रूप</string>
@@ -133,7 +128,6 @@
     <string name="wave">तरंग</string>
     <string name="reset_look">रूप रीसेट करें</string>
     <string name="preview">बटन की झलक</string>
-    <string name="text">टेक्स्ट</string>
     <string name="live_words">बोलते समय शब्द दिखाएँ</string>
     <string name="live_words_text">उन मॉडल में जो यह कर सकते हैं</string>
     <string name="remove_fillers">“उम” और “अह” हटाएँ</string>
@@ -293,4 +287,8 @@
     <string name="turn_on_keyboard_text">Android की सूची में बोली वॉइस कीबोर्ड चालू करें। Android हर नए कीबोर्ड पर चेतावनी दिखाता है। इसमें टाइप करने के बटन ही नहीं हैं, और जब तक आप AI चालू न करें, आपकी बात फ़ोन में ही रहती है।</string>
     <string name="guide1_keyboard">बदलें। बोलें। हो गया।</string>
     <string name="guide1_keyboard_text">लिखते समय कीबोर्ड आइकन टैप करके बोली वॉइस कीबोर्ड चुनें। माइक टैप करें, बोलें और सही का निशान टैप करें। आपके शब्द लिख जाते हैं और आपका आम कीबोर्ड लौट आता है।</string>
+    <string name="dictionary_snippets">शब्द और सफ़ाई</string>
+    <string name="clean_up">सफ़ाई</string>
+    <string name="app_settings">ऐप सेटिंग्स</string>
+    <string name="app_settings_text">भाषा, लाइट या डार्क, इतिहास, अपडेट</string>
 </resources>

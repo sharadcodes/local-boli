@@ -109,10 +109,11 @@ fun HomeScreen(go: (Screen) -> Unit) {
         }
         item {
             Card {
+                LinkRow(tr(R.string.ways), if (s.way == Way.Keyboard) tr(R.string.way_keyboard) else tr(R.string.way_button) + if (s.bubble) "" else " · " + tr(R.string.off)) { go(Screen.Speaking) }
                 LinkRow(tr(R.string.languages_models), s.languages.map { localName(it) }.joinToString(", ") + " · " + modelName(app, s)) { go(Screen.Speech) }
-                LinkRow(tr(R.string.ai_rewriting), if (s.ai.ready) s.ai.styleFor("")?.label(context) ?: tr(R.string.on_no_style) else tr(R.string.off)) { go(Screen.Ai) }
                 LinkRow(tr(R.string.dictionary_snippets), tr(R.string.dictionary_counts, s.dictionary.size, s.snippets.size)) { go(Screen.Words) }
-                LinkRow(tr(R.string.button_look), if (s.way == Way.Keyboard) tr(R.string.keyboard_name) else if (s.bubble) tr(R.string.button_on) else tr(R.string.button_off)) { go(Screen.Bubble) }
+                LinkRow(tr(R.string.ai_rewriting), if (s.ai.ready) s.ai.styleFor("")?.label(context) ?: tr(R.string.on_no_style) else tr(R.string.off)) { go(Screen.Ai) }
+                LinkRow(tr(R.string.app_settings), tr(R.string.app_settings_text)) { go(Screen.Settings) }
                 LinkRow(tr(R.string.how_it_works), tr(R.string.how_it_works_text)) { go(Screen.Guide) }
             }
         }

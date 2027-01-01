@@ -24,11 +24,7 @@
     <string name="ai_rewriting">Reescritura con IA</string>
     <string name="on_no_style">Activada, sin estilo</string>
     <string name="off">Desactivado</string>
-    <string name="dictionary_snippets">Diccionario y atajos</string>
     <string name="dictionary_counts">Palabras: %1$d · Atajos: %2$d</string>
-    <string name="button_look">Botón y aspecto</string>
-    <string name="button_on">Botón activado</string>
-    <string name="button_off">Botón desactivado</string>
     <string name="how_it_works">Cómo funciona</string>
     <string name="how_it_works_text">Un paseo corto en imágenes</string>
     <string name="history">Historial</string>
@@ -107,7 +103,6 @@
     <string name="write">Escribir</string>
     <string name="heard_as">Se suele oír como (opcional)</string>
     <string name="commas">Separa varios con comas</string>
-    <string name="app">App</string>
     <string name="app_language">Idioma de la app</string>
     <string name="like_phone">Como el teléfono</string>
     <string name="appearance">Aspecto</string>
@@ -133,7 +128,6 @@
     <string name="wave">Onda</string>
     <string name="reset_look">Restablecer aspecto</string>
     <string name="preview">Vista previa del botón</string>
-    <string name="text">Texto</string>
     <string name="live_words">Mostrar palabras mientras hablo</string>
     <string name="live_words_text">Con los modelos que pueden hacerlo</string>
     <string name="remove_fillers">Quitar “eh” y “um”</string>
@@ -293,4 +287,8 @@
     <string name="turn_on_keyboard_text">Activa el teclado de voz Boli en la lista de Android. Android avisa con cada teclado nuevo. Este no tiene teclas para escribir, y lo que dices se queda en el teléfono salvo que actives la IA.</string>
     <string name="guide1_keyboard">Cambia. Habla. Listo.</string>
     <string name="guide1_keyboard_text">Mientras escribes, toca el icono de teclado y elige el teclado de voz Boli. Toca el micrófono, habla y toca la marca. Tus palabras quedan escritas y vuelve tu teclado habitual.</string>
+    <string name="dictionary_snippets">Palabras y limpieza</string>
+    <string name="clean_up">Limpieza</string>
+    <string name="app_settings">Ajustes de la app</string>
+    <string name="app_settings_text">Idioma, claro u oscuro, historial, versiones</string>
 </resources>

@@ -55,7 +55,7 @@ import `in`.sharadraj.localboli.service.BoliService
  * and what speaks for and against it is written below. [first]: part of the first start, before the tour.
  */
 @Composable
-fun WaysScreen(first: Boolean, done: () -> Unit) {
+fun WaysScreen(first: Boolean, cancel: () -> Unit, done: () -> Unit) {
     val (app, s) = rememberApp()
     var way by rememberSaveable { mutableStateOf(s.way) }
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
@@ -86,7 +86,7 @@ fun WaysScreen(first: Boolean, done: () -> Unit) {
             if (way == Way.Keyboard) BoliService.turnOff()
             done()
         }, Modifier.fillMaxWidth().padding(top = 12.dp)) { Text(tr(if (way == Way.Button) R.string.way_use_button else R.string.way_use_keyboard)) }
-        if (!first) TextButton(done, Modifier.fillMaxWidth()) { Text(tr(R.string.cancel)) }
+        if (!first) TextButton(cancel, Modifier.fillMaxWidth()) { Text(tr(R.string.cancel)) }
     }
 }
 

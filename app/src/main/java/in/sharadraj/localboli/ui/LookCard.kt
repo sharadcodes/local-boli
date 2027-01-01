@@ -42,6 +42,7 @@ import `in`.sharadraj.localboli.data.BubbleShape
 import `in`.sharadraj.localboli.data.MARIGOLD
 import `in`.sharadraj.localboli.data.PHONE_COLOUR
 import `in`.sharadraj.localboli.data.Settings
+import `in`.sharadraj.localboli.data.Way
 import `in`.sharadraj.localboli.service.Look
 import kotlin.math.roundToInt
 
@@ -63,14 +64,17 @@ fun LookCard(s: Settings, set: ((Settings) -> Settings) -> Unit) = Card {
     val size = tr(R.string.size)
     val solid = tr(R.string.solidness)
     Box(Modifier.fillMaxWidth().height((BUBBLE_SIZES.last + 16).dp), contentAlignment = Alignment.Center) { Preview(s) }
-    Labelled(tr(R.string.size), "${s.bubbleSize}") {
-        Slider(
-            s.bubbleSize.toFloat(), { v -> set { it.copy(bubbleSize = v.roundToInt()) } }, Modifier.semantics { contentDescription = size },
-            valueRange = BUBBLE_SIZES.first.toFloat()..BUBBLE_SIZES.last.toFloat(),
-        )
-    }
-    Labelled(tr(R.string.solidness), "${(s.bubbleOpacity * 100).roundToInt()}%") {
-        Slider(s.bubbleOpacity, { v -> set { it.copy(bubbleOpacity = v) } }, Modifier.semantics { contentDescription = solid }, valueRange = BUBBLE_OPACITIES)
+    // The keyboard has a size of its own and is never see-through.
+    if (s.way == Way.Button) {
+        Labelled(tr(R.string.size), "${s.bubbleSize}") {
+            Slider(
+                s.bubbleSize.toFloat(), { v -> set { it.copy(bubbleSize = v.roundToInt()) } }, Modifier.semantics { contentDescription = size },
+                valueRange = BUBBLE_SIZES.first.toFloat()..BUBBLE_SIZES.last.toFloat(),
+            )
+        }
+        Labelled(tr(R.string.solidness), "${(s.bubbleOpacity * 100).roundToInt()}%") {
+            Slider(s.bubbleOpacity, { v -> set { it.copy(bubbleOpacity = v) } }, Modifier.semantics { contentDescription = solid }, valueRange = BUBBLE_OPACITIES)
+        }
     }
     Labelled(tr(R.string.colour)) { Swatches(s) { c -> set { it.copy(bubbleColour = c) } } }
     Labelled(tr(R.string.background)) { Choice(BubbleFill.entries, s.bubbleFill, { when (it) { BubbleFill.Dark -> R.string.dark; BubbleFill.Light -> R.string.light; BubbleFill.Colour -> R.string.colour } }) { f -> set { it.copy(bubbleFill = f) } } }

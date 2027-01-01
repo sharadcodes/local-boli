@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import `in`.sharadraj.localboli.app
 import `in`.sharadraj.localboli.localized
 
-enum class Screen { Home, Speech, Ai, Words, Bubble, Welcome, Ways, Guide, About }
+enum class Screen { Home, Speech, Ai, Words, Speaking, Settings, Welcome, Ways, Guide, About }
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.localized())
@@ -47,20 +47,22 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     val (app, s) = rememberApp()
                     var screen by rememberSaveable { mutableStateOf(if (s.guideSeen) Screen.Home else Screen.Welcome) }
+                    var waysFrom by rememberSaveable { mutableStateOf(Screen.Home) }
                     val home = {
                         if (screen == Screen.Guide) app.settings.update { it.copy(guideSeen = true) }
                         screen = Screen.Home
                     }
-                    BackHandler(screen != Screen.Home && screen != Screen.Welcome) { if (screen == Screen.Ways && !s.guideSeen) screen = Screen.Welcome else home() }
+                    BackHandler(screen != Screen.Home && screen != Screen.Welcome) { if (screen == Screen.Ways) screen = waysFrom else home() }
                     AnimatedContent(screen, transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(90)) }, label = "screen") {
                         when (it) {
-                            Screen.Home -> HomeScreen { to -> screen = to }
+                            Screen.Home -> HomeScreen { to -> waysFrom = Screen.Home; screen = to }
                             Screen.Speech -> SpeechScreen(home)
                             Screen.Ai -> AiScreen(home)
                             Screen.Words -> WordsScreen(home)
-                            Screen.Bubble -> BubbleScreen({ screen = Screen.Ways }, home)
-                            Screen.Welcome -> WelcomeScreen { screen = Screen.Ways }
-                            Screen.Ways -> WaysScreen(first = !s.guideSeen) { if (s.guideSeen) home() else screen = Screen.Guide }
+                            Screen.Speaking -> SpeakingScreen({ waysFrom = Screen.Speaking; screen = Screen.Ways }, home)
+                            Screen.Settings -> SettingsScreen(home)
+                            Screen.Welcome -> WelcomeScreen { waysFrom = Screen.Welcome; screen = Screen.Ways }
+                            Screen.Ways -> WaysScreen(first = !s.guideSeen, cancel = { screen = waysFrom }) { if (s.guideSeen) home() else screen = Screen.Guide }
                             Screen.Guide -> GuideScreen(home)
                             Screen.About -> AboutScreen(home)
                         }

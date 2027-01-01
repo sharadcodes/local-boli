@@ -24,11 +24,7 @@
     <string name="ai_rewriting">Правка с ИИ</string>
     <string name="on_no_style">Включена, без стиля</string>
     <string name="off">Выключено</string>
-    <string name="dictionary_snippets">Словарь и заготовки</string>
     <string name="dictionary_counts">Слова: %1$d · Заготовки: %2$d</string>
-    <string name="button_look">Кнопка и вид</string>
-    <string name="button_on">Кнопка включена</string>
-    <string name="button_off">Кнопка выключена</string>
     <string name="how_it_works">Как это работает</string>
     <string name="how_it_works_text">Короткий рассказ в картинках</string>
     <string name="history">История</string>
@@ -107,7 +103,6 @@
     <string name="write">Написать</string>
     <string name="heard_as">Часто слышится как (необязательно)</string>
     <string name="commas">Несколько вариантов разделяйте запятыми</string>
-    <string name="app">Приложение</string>
     <string name="app_language">Язык приложения</string>
     <string name="like_phone">Как в телефоне</string>
     <string name="appearance">Оформление</string>
@@ -133,7 +128,6 @@
     <string name="wave">Волна</string>
     <string name="reset_look">Сбросить вид</string>
     <string name="preview">Предпросмотр кнопки</string>
-    <string name="text">Текст</string>
     <string name="live_words">Показывать слова по ходу речи</string>
     <string name="live_words_text">Если модель это умеет</string>
     <string name="remove_fillers">Убирать «эм» и «ээ»</string>
@@ -293,4 +287,8 @@
     <string name="turn_on_keyboard_text">Включите голосовую клавиатуру Boli в списке Android. Android предупреждает о каждой новой клавиатуре. В этой нет клавиш для набора, а сказанное остаётся на телефоне, если не включать ИИ.</string>
     <string name="guide1_keyboard">Переключить. Сказать. Готово.</string>
     <string name="guide1_keyboard_text">Когда пишете, нажмите значок клавиатуры и выберите голосовую клавиатуру Boli. Нажмите микрофон, говорите и нажмите галочку. Слова будут записаны, и вернётся обычная клавиатура.</string>
+    <string name="dictionary_snippets">Слова и чистка текста</string>
+    <string name="clean_up">Чистка текста</string>
+    <string name="app_settings">Настройки приложения</string>
+    <string name="app_settings_text">Язык, светлая или тёмная тема, история, обновления</string>
 </resources>

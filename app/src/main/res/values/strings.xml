@@ -25,11 +25,7 @@
     <string name="ai_rewriting">AI rewriting</string>
     <string name="on_no_style">On, no style</string>
     <string name="off">Off</string>
-    <string name="dictionary_snippets">Dictionary and snippets</string>
     <string name="dictionary_counts">Words: %1$d · Snippets: %2$d</string>
-    <string name="button_look">Button and look</string>
-    <string name="button_on">Button on</string>
-    <string name="button_off">Button off</string>
     <string name="how_it_works">How it works</string>
     <string name="how_it_works_text">A short tour in pictures</string>
     <string name="history">History</string>
@@ -108,7 +104,6 @@
     <string name="write">Write</string>
     <string name="heard_as">Often heard as (optional)</string>
     <string name="commas">Separate several with commas</string>
-    <string name="app">App</string>
     <string name="app_language">App language</string>
     <string name="like_phone">Like my phone</string>
     <string name="appearance">Appearance</string>
@@ -134,7 +129,6 @@
     <string name="wave">Wave</string>
     <string name="reset_look">Reset look</string>
     <string name="preview">Preview of the button</string>
-    <string name="text">Text</string>
     <string name="live_words">Show words while I speak</string>
     <string name="live_words_text">With models that can do it</string>
     <string name="remove_fillers">Remove “um” and “uh”</string>
@@ -294,4 +288,8 @@
     <string name="turn_on_keyboard_text">Switch on the Boli speech keyboard in Android\'s list. Android warns about every new keyboard. This one has no keys to type with, and what you say stays on the phone unless you turn on AI rewriting.</string>
     <string name="guide1_keyboard">Switch. Speak. Done.</string>
     <string name="guide1_keyboard_text">While you write, tap the keyboard icon and choose the Boli speech keyboard. Tap the microphone, talk, and tap the tick. Your words are written and your usual keyboard comes back.</string>
+    <string name="dictionary_snippets">Words and clean-up</string>
+    <string name="clean_up">Clean-up</string>
+    <string name="app_settings">App settings</string>
+    <string name="app_settings_text">Language, light or dark, history, updates</string>
 </resources>

@@ -24,11 +24,7 @@
     <string name="ai_rewriting">Réécriture par IA</string>
     <string name="on_no_style">Activée, sans style</string>
     <string name="off">Désactivé</string>
-    <string name="dictionary_snippets">Dictionnaire et raccourcis</string>
     <string name="dictionary_counts">Mots : %1$d · Raccourcis : %2$d</string>
-    <string name="button_look">Bouton et apparence</string>
-    <string name="button_on">Bouton activé</string>
-    <string name="button_off">Bouton désactivé</string>
     <string name="how_it_works">Comment ça marche</string>
     <string name="how_it_works_text">Une courte visite en images</string>
     <string name="history">Historique</string>
@@ -107,7 +103,6 @@
     <string name="write">Écrire</string>
     <string name="heard_as">Souvent entendu comme (facultatif)</string>
     <string name="commas">Séparez-en plusieurs par des virgules</string>
-    <string name="app">Appli</string>
     <string name="app_language">Langue de l\'appli</string>
     <string name="like_phone">Comme le téléphone</string>
     <string name="appearance">Apparence</string>
@@ -133,7 +128,6 @@
     <string name="wave">Onde</string>
     <string name="reset_look">Réinitialiser l\'apparence</string>
     <string name="preview">Aperçu du bouton</string>
-    <string name="text">Texte</string>
     <string name="live_words">Afficher les mots pendant que je parle</string>
     <string name="live_words_text">Avec les modèles qui le permettent</string>
     <string name="remove_fillers">Retirer les « euh »</string>
@@ -293,4 +287,8 @@
     <string name="turn_on_keyboard_text">Activez le clavier vocal Boli dans la liste d\'Android. Android avertit pour chaque nouveau clavier. Celui-ci n\'a pas de touches pour écrire, et vos paroles restent sur le téléphone sauf si vous activez l\'IA.</string>
     <string name="guide1_keyboard">Changez. Parlez. C\'est fait.</string>
     <string name="guide1_keyboard_text">Pendant que vous écrivez, touchez l\'icône de clavier et choisissez le clavier vocal Boli. Touchez le micro, parlez, puis touchez la coche. Vos mots sont écrits et votre clavier habituel revient.</string>
+    <string name="dictionary_snippets">Mots et nettoyage</string>
+    <string name="clean_up">Nettoyage</string>
+    <string name="app_settings">Réglages de l\'appli</string>
+    <string name="app_settings_text">Langue, clair ou sombre, historique, versions</string>
 </resources>

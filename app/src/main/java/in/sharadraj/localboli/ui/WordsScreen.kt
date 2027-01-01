@@ -40,6 +40,15 @@ fun WordsScreen(back: () -> Unit) {
                 LinkRow(tr(R.string.add_snippet), tr(R.string.add_snippet_text)) { edit = Edit(true, -1) }
             }
         }
+        item { Section(tr(R.string.clean_up)) }
+        item {
+            Card {
+                val set = app.settings::update
+                ToggleRow(tr(R.string.remove_fillers), null, s.removeFillers) { on -> set { it.copy(removeFillers = on) } }
+                ToggleRow(tr(R.string.line_breaks), tr(R.string.line_breaks_text), s.spokenLineBreaks) { on -> set { it.copy(spokenLineBreaks = on) } }
+                ToggleRow(tr(R.string.paragraphs), tr(R.string.paragraphs_text), s.paragraphs) { on -> set { it.copy(paragraphs = on) } }
+            }
+        }
     }
 
     edit?.let { e ->

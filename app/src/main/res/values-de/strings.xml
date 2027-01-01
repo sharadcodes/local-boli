@@ -24,11 +24,7 @@
     <string name="ai_rewriting">Umschreiben mit KI</string>
     <string name="on_no_style">An, ohne Stil</string>
     <string name="off">Aus</string>
-    <string name="dictionary_snippets">Wörterbuch und Bausteine</string>
     <string name="dictionary_counts">Wörter: %1$d · Bausteine: %2$d</string>
-    <string name="button_look">Knopf und Aussehen</string>
-    <string name="button_on">Knopf an</string>
-    <string name="button_off">Knopf aus</string>
     <string name="how_it_works">So geht\'s</string>
     <string name="how_it_works_text">Eine kurze Tour in Bildern</string>
     <string name="history">Verlauf</string>
@@ -107,7 +103,6 @@
     <string name="write">Schreibe</string>
     <string name="heard_as">Oft verstanden als (optional)</string>
     <string name="commas">Mehrere mit Kommas trennen</string>
-    <string name="app">App</string>
     <string name="app_language">Sprache der App</string>
     <string name="like_phone">Wie das Handy</string>
     <string name="appearance">Darstellung</string>
@@ -133,7 +128,6 @@
     <string name="wave">Welle</string>
     <string name="reset_look">Aussehen zurücksetzen</string>
     <string name="preview">Vorschau des Knopfs</string>
-    <string name="text">Text</string>
     <string name="live_words">Worte beim Sprechen zeigen</string>
     <string name="live_words_text">Bei Modellen, die das können</string>
     <string name="remove_fillers">„Ähm“ und „äh“ entfernen</string>
@@ -293,4 +287,8 @@
     <string name="turn_on_keyboard_text">Schalte die Boli-Sprachtastatur in Androids Liste ein. Android warnt bei jeder neuen Tastatur. Diese hat keine Tasten zum Tippen, und was du sagst, bleibt auf dem Handy, solange du die KI nicht einschaltest.</string>
     <string name="guide1_keyboard">Wechseln. Sprechen. Fertig.</string>
     <string name="guide1_keyboard_text">Tippe beim Schreiben auf das Tastatursymbol und wähle die Boli-Sprachtastatur. Tippe auf das Mikrofon, sprich und tippe auf den Haken. Deine Worte stehen da, und deine übliche Tastatur kommt zurück.</string>
+    <string name="dictionary_snippets">Worte und Aufräumen</string>
+    <string name="clean_up">Aufräumen</string>
+    <string name="app_settings">App-Einstellungen</string>
+    <string name="app_settings_text">Sprache, hell oder dunkel, Verlauf, Updates</string>
 </resources>

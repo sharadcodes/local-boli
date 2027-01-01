@@ -79,16 +79,12 @@ fun AboutScreen(back: () -> Unit) {
             }
         }
         item { Card { LinkRow(tr(R.string.star), tr(R.string.star_text)) { context.open(Links.SOURCE) } } }
-        if (BuildConfig.UPDATE_CHECK) {
-            item { Section(tr(R.string.updates)) }
-            item { UpdatesCard() }
-        }
         item { Text("Local Boli ${BuildConfig.VERSION_NAME}", Modifier.padding(4.dp), style = MaterialTheme.typography.bodySmall, fontFamily = MonoFamily, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
 @Composable
-private fun UpdatesCard() {
+fun UpdatesCard() {
     val (app, s) = rememberApp()
     val newer by app.updates.newer.collectAsState()
     val check by app.updates.check.collectAsState()
