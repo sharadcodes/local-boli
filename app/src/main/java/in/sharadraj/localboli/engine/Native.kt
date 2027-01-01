@@ -9,12 +9,7 @@ object Native {
     }
 
     /** arm64 ships three builds of the engine; the newer ones need CPU instructions that old phones lack. */
-    private fun bestLibrary(): String {
-        val features = runCatching {
-            File("/proc/cpuinfo").useLines { lines -> lines.first { it.startsWith("Features") }.substringAfter(':').trim().split(' ').toSet() }
-        }.getOrDefault(emptySet())
-        return libraryFor(features)
-    }
+    private fun bestLibrary(): String = libraryFor(cpuFeatures())
 
     @JvmStatic external fun pinToFastCores(percent: Int): Int
     @JvmStatic external fun load(model: String, vad: String, para: String, threads: Int): Long
@@ -29,6 +24,11 @@ object Native {
     @JvmStatic external fun lidLoad(model: String, vad: String, threads: Int): Long
     @JvmStatic external fun lidDetect(lid: Long, pcm: FloatArray, n: Int, candidates: String): String?
 }
+
+/** What the processor can do, in Linux's words. */
+internal fun cpuFeatures(): Set<String> = runCatching {
+    File("/proc/cpuinfo").useLines { lines -> lines.first { it.startsWith("Features") }.substringAfter(':').trim().split(' ').toSet() }
+}.getOrDefault(emptySet())
 
 internal fun libraryFor(cpu: Set<String>): String {
     val dotprod = "asimddp" in cpu && "asimdhp" in cpu && "fphp" in cpu

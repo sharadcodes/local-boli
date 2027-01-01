@@ -22,6 +22,15 @@ enum class BubbleShape(val corner: Float) { Circle(0.5f), Soft(0.34f), Square(0.
 enum class BubbleIcon { Logo, Mic, Wave }
 enum class BubbleFill { Dark, Light, Colour }
 
+/** How the user dictates: the floating button over their keyboard, or a keyboard of ours with a microphone. */
+enum class Way { Button, Keyboard }
+
+/** The keyboard's colours. [Phone] are those of the wallpaper. [hue] is that of the ones with a colour of their own. */
+enum class KeyTheme(val hue: Float = 0f) { Boli, Phone, Black, Ocean(212f), Forest(145f), Rose(342f), Violet(265f) }
+
+/** How strongly keys vibrate, or how loud they are. */
+enum class Strength { Soft, Medium, Strong }
+
 enum class Appearance { System, Light, Dark }
 
 @Serializable
@@ -40,6 +49,7 @@ data class Settings(
     val dictionary: List<DictionaryWord> = emptyList(),
     val snippets: List<Snippet> = emptyList(),
     val ai: AiConfig = AiConfig(),
+    val way: Way = Way.Button,
     val bubble: Boolean = true,
     /** Width and height in dp, within [BUBBLE_SIZES]. */
     val bubbleSize: Int = 52,
@@ -53,6 +63,28 @@ data class Settings(
     /** Show the bubble only while the keyboard is open. */
     val bubbleOnlyWhenTyping: Boolean = true,
     val haptics: Boolean = true,
+    /** The keyboard's letters were last those of this language. */
+    val keyboardLanguage: String = "",
+    val numberRow: Boolean = false,
+    val suggestions: Boolean = true,
+    /** Write words by sliding from letter to letter. */
+    val glide: Boolean = true,
+    /** Mend slips when a word ends. */
+    val autoCorrect: Boolean = true,
+    /** Hindi in Latin letters, turned into Hindi. Null: for those who speak Hindi. */
+    val hinglish: Boolean? = null,
+    /** Signs behind the letters, for a finger that stays. */
+    val holdSigns: Boolean = true,
+    val keyBorders: Boolean = true,
+    /** Only while [haptics] are on. */
+    val keyVibration: Strength = Strength.Medium,
+    val keySound: Strength? = null,
+    /** Remember what was copied, for an hour. */
+    val keepClips: Boolean = false,
+    val keyboardTheme: KeyTheme = KeyTheme.Boli,
+    /** In percent of the usual height, within [KEYBOARD_HEIGHTS]. */
+    val keyboardHeight: Int = 100,
+    val recentEmoji: List<String> = emptyList(),
     val keepHistory: Boolean = true,
     /** Look for new versions three times a day. */
     val updateCheck: Boolean = true,
@@ -61,12 +93,15 @@ data class Settings(
     val thanked: Boolean = false,
     val bubbleX: Float = 1f,
     val bubbleY: Float = 0.42f,
-)
+) {
+    val writesHinglish get() = hinglish ?: ("hi" in languages)
+}
 
 const val MARIGOLD = 0xFFFFB020.toInt()
 /** Follow the phone's own colours (Android 12 and later). */
 const val PHONE_COLOUR = 0
 val BUBBLE_SIZES = 36..96
+val KEYBOARD_HEIGHTS = 70..140
 val BUBBLE_OPACITIES = 0.3f..1f
 
 /** [first]: the languages to start with. */

@@ -121,10 +121,11 @@ fun SpeechScreen(back: () -> Unit) {
     if (picking) LanguagePicker(app, s) { picking = false }
 }
 
+/** [forget] is called before the chosen model is deleted. */
 @Composable
-private fun ModelCard(
+internal fun ModelCard(
     name: String, about: String, files: List<Download>, selected: Boolean, installed: Set<String>, downloads: Map<String, DownloadState>, app: App,
-    license: String? = null, onSelect: () -> Unit,
+    license: String? = null, forget: () -> Unit = { app.settings.update { it.copy(model = null) } }, onSelect: () -> Unit,
 ) {
     val missing = files.filter { it.file !in installed }
     val running = missing.mapNotNull { downloads[it.file] as? DownloadState.Running }
@@ -144,7 +145,7 @@ private fun ModelCard(
                 running.isNotEmpty() -> TextButton({ missing.forEach(app.models::cancel) }) { Text(tr(R.string.stop)) }
                 missing.isNotEmpty() -> TextButton({ missing.forEach(app.models::download) }) { Text(if (failed == null) tr(R.string.download) else tr(R.string.try_again)) }
                 license != null || files.singleOrNull()?.url == "" -> SmallIcon(R.drawable.ic_delete, tr(R.string.delete) + " " + name) {
-                    if (selected) app.settings.update { it.copy(model = null) }
+                    if (selected) forget()
                     files.forEach { app.models.delete(it.file) }
                 }
             }

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds the speech engines (engine/) for Android into app/src/main/jniLibs.
+# Builds the speech engines (engine/) and the one for the AI on the phone (engine/ai) for Android into app/src/main/jniLibs.
 #
 # Needs Rust, CMake, Ninja and the Android NDK (ANDROID_NDK_HOME, or the newest one in $ANDROID_HOME/ndk).
 #   scripts/build-native.sh            every library
-#   scripts/build-native.sh i8mm       only the named ones (base, dotprod, i8mm, x86_64)
+#   scripts/build-native.sh i8mm       only the named ones (base, dotprod, i8mm, x86_64, ai-dotprod, ai-i8mm, ai-x86_64)
 #
 # Phones differ in which matrix instructions their CPU has, and the difference is several times in speed. So arm64
 # gets three builds of the same library, and the app loads the best one the phone supports (engine/Native.kt).
@@ -49,13 +49,40 @@ build() { # name, rust target, ABI, extra CMake arguments
   ls -la "$out/$lib"
 }
 
-[[ $# -gt 0 ]] || set -- base dotprod i8mm x86_64
+# llama.cpp at a fixed state, so that every build is the same
+LLAMA_TAG=b13880
+LLAMA_COMMIT=2836c22f36f803f83b7bf6804f52f3d8ace96562
+
+ai() { # name, ABI, extra CMake arguments
+  local name="$1" abi="$2" llama="$PWD/engine/target/llama.cpp-$LLAMA_TAG"; shift 2
+  if [[ ! -d "$llama" ]]; then
+    git -c advice.detachedHead=false clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp "$llama.part"
+    [[ "$(git -C "$llama.part" rev-parse HEAD)" == "$LLAMA_COMMIT" ]] || { echo "llama.cpp $LLAMA_TAG is not what it was" >&2; exit 1; }
+    mv "$llama.part" "$llama"
+  fi
+  echo "== AI, $name ($abi)"
+  local build="engine/target/android-ai-$name" out="app/src/main/jniLibs/$abi"
+  cmake -S engine/ai -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release "-DLLAMA=$llama" \
+    "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" "-DANDROID_ABI=$abi" "-DANDROID_PLATFORM=android-$MIN_SDK" -DANDROID_STL=c++_static "$@" >/dev/null
+  cmake --build "$build" --target localboli_ai
+  local lib="liblocalboli_ai_$name.so"
+  [[ "$name" == x86_64 ]] && lib="liblocalboli_ai.so"
+  mkdir -p "$out"
+  "$bin/llvm-strip" "$build/liblocalboli_ai.so" -o "$out/$lib"
+  ls -la "$out/$lib"
+}
+
+# Phones without dotprod (before about 2018) are too slow for a language model, so they get none.
+[[ $# -gt 0 ]] || set -- base dotprod i8mm x86_64 ai-dotprod ai-i8mm ai-x86_64
 for n in "$@"; do
     case "$n" in
       base) build base aarch64-linux-android arm64-v8a "-DGGML_CPU_ARM_ARCH=armv8-a" ;;
       dotprod) build dotprod aarch64-linux-android arm64-v8a "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16" ;;
       i8mm) build i8mm aarch64-linux-android arm64-v8a "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16+i8mm" ;;
       x86_64) build x86_64 x86_64-linux-android x86_64 "-DGGML_SSE42=ON -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_BMI2=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF" ;;
+      ai-dotprod) ai dotprod arm64-v8a "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16" ;;
+      ai-i8mm) ai i8mm arm64-v8a "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16+i8mm" ;;
+      ai-x86_64) ai x86_64 x86_64 -DGGML_SSE42=ON -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_BMI2=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF ;;
       *) echo "unknown library: $n" >&2; exit 1 ;;
     esac
 done

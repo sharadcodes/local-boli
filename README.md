@@ -34,7 +34,9 @@ letter of the word, with your voice coming out of it.
 
 **Writes**
 - Tap to start and finish, or hold the button like a walkie-talkie
+- Floating button next to your own keyboard, or a whole keyboard with a microphone that needs no accessibility permission
 - Shows the words while you speak
+- Copies the text to the clipboard if an app does not accept it, so nothing you said is lost
 - Understands 73 languages with small packs, and tells yours apart by itself
 - Removes "um" and "uh", and turns "new line" into a new line
 
@@ -42,8 +44,9 @@ letter of the word, with your voice coming out of it.
 - Dictionary for names and terms
 - Snippets: say "my address" and get the whole address
 
-**Rewrites, if you want it to**
-- Connect any OpenAI-compatible server: OpenAI, Groq, OpenRouter, Gemini, or Ollama on your own computer
+**Writes with AI, if you want it to**
+- Runs on the phone itself, without internet, or with any OpenAI-compatible server: OpenAI, Groq, OpenRouter, Gemini, or Ollama on your own computer
+- Corrects, rewrites and translates what you say or type, or writes something new from a few words
 - Styles such as Clean up, Professional, Email, Shorter and Hinglish, plus your own
 - Remembers the style for each app
 - Select text and say how to change it
@@ -58,7 +61,52 @@ Everything beyond plain dictation is optional and can be switched off.
 
 1. Download `local-boli-arm64.apk` from the [latest release](https://github.com/sharadcodes/local-boli/releases/latest) and open it on your phone (Android 9 or later).
 2. Open Local Boli, check your languages and download the speech model. About 35 MB, once.
-3. Allow the microphone, then switch on Local Boli under Accessibility.
+3. Choose how you want to speak, and allow the microphone. Local Boli takes you to the right setting:
+
+<img src="docs/images/ways.png" alt="Choosing between the floating button and the keyboard" width="280">
+
+| | Floating button | Boli keyboard |
+| --- | --- | --- |
+| **Switch on** | Local Boli under Accessibility | Boli keyboard in Android's list of keyboards, then choose it |
+| **Use** | Tap the button next to your keyboard | Type as usual, and tap the microphone when you would rather talk |
+| **Good for** | Keeping the keyboard you have | Phones with banking apps that refuse accessibility services |
+
+<img src="docs/images/keyboard.png" alt="The Boli keyboard with its letters, and while it listens" width="640">
+
+The keyboard has layouts for English, Hindi (InScript), Spanish, Portuguese, French, German and Russian, numbers, signs
+and emoji, and helps you type without the internet.
+
+- **Glide** from letter to letter to write a word in one line. Other words you may have meant appear above the keys.
+- **Slide on the space bar** to move the cursor. Hold it, and let go, to change to another keyboard.
+- **Slide left from the delete key** to mark whole words, and let go to delete them. Hold it to delete faster and faster. The arrow above the keys brings back what is gone.
+- **Hold a letter** for the sign in its corner, or its accents.
+- **Auto-correct** mends clear slips when you press space. Backspace right after it brings back what you typed. Above the keys you see the words that may come next.
+- **Hinglish**: type "kaise ho" and get "कैसे हो". Switch it on in the menu.
+- **Clipboard**: what you copied in the last hour, if you want it kept. Pin what you need for longer.
+- **Search emoji** in your language and in English.
+
+The button at the top left opens the **keyboard menu** with all of this, and the look: seven themes (one in the colors of
+your wallpaper, on Android 12 and newer), the height, and keys with or without borders. Vibration and key sound have three
+strengths, in the app.
+
+<img src="docs/images/themes.png" alt="The Boli keyboard in six themes" width="640">
+
+### Writing with AI
+
+Tap **✨** above the keys. If there is a text in the field, choose what to do with it. If the field is empty, type or say
+what AI should write. Nothing changes until you have seen the result and accepted it, and then you can still undo it.
+
+<img src="docs/images/ai.png" alt="The AI page of the Boli keyboard: choosing what to do with a text, and the result" width="640">
+
+Switch it on under **AI writing** in the app, and choose where it should run:
+
+| | On this phone | Online service |
+| --- | --- | --- |
+| **Needs** | One download: 1.3 GB, or 2.7 GB for phones with 12 GB of memory | The address of the service and usually a key |
+| **Your text** | Stays on the phone | Goes to the service you choose |
+| **Good for** | Messages and short texts, anywhere | Long texts, and the best quality |
+
+AI makes mistakes, and the small models for phones make more of them. Read the result before you use it.
 
 **"Restricted setting"?** Android says this about apps from outside the Play Store. Open the phone's settings for the
 Local Boli app, tap **⋮** at the top right, choose **Allow restricted settings**, and try again.
@@ -82,9 +130,10 @@ ordinary phones. For more accuracy, or other languages, pick one of these from t
 ## Privacy
 
 - Sound is processed in memory and never stored or sent.
-- The internet is used for downloading models, and for AI rewriting if you turn it on. Then the text goes to the server you chose, and to nobody else.
-- Three times a day, the app reads [a small file](update.json) here on GitHub to see whether there is a new version. It sends no voice, no text and no user ID, but GitHub sees your IP address, as with any download. You can switch this off under About.
-- The accessibility service is how the button can appear over other apps and write into them. It looks at the field you are writing in, and leaves password fields alone.
+- The internet is used for downloading models, and for AI with an online service if you choose one. Then the text you use it on goes to that service, and to nobody else. With AI on the phone, nothing is sent.
+- Three times a day, the app reads [a small file](update.json) here on GitHub to see whether there is a new version. It sends no voice, no text and no user ID, but GitHub sees your IP address, as with any download. You can switch this off under App settings.
+- The accessibility service is how the button can appear over other apps and write into them. It looks at the field you are writing in, and leaves password fields alone. The Boli keyboard works without it.
+- What you type on the Boli keyboard goes into the field you are writing in. It is neither kept nor sent, unless you use ✨ with an online service, and suggestions and corrections are worked out on the phone. Your recent emoji are remembered, and what you copy only if you switch that on: for an hour, or as long as it is pinned, and never what an app marks as a password.
 - History stays on the phone and can be switched off. API keys are stored encrypted.
 - No analytics, no ads, no account.
 
@@ -111,7 +160,7 @@ If Local Boli saves you ten minutes of typing, here are four ways to give one ba
 Translations, bug reports and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build the app and
 where things are.
 
-Ideas for later: a Quick Settings tile, recognition on your own server, and spoken commands in more languages.
+Ideas for later: recognition on your own server, and spoken commands in more languages.
 
 ## License
 

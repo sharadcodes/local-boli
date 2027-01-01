@@ -42,7 +42,11 @@ import `in`.sharadraj.localboli.data.BubbleShape
 import `in`.sharadraj.localboli.data.MARIGOLD
 import `in`.sharadraj.localboli.data.PHONE_COLOUR
 import `in`.sharadraj.localboli.data.Settings
+import `in`.sharadraj.localboli.data.KEYBOARD_HEIGHTS
+import `in`.sharadraj.localboli.data.KeyTheme
+import `in`.sharadraj.localboli.service.KeyColours
 import `in`.sharadraj.localboli.service.Look
+import `in`.sharadraj.localboli.service.label
 import kotlin.math.roundToInt
 
 private val colours = buildList {
@@ -85,6 +89,50 @@ fun LookCard(s: Settings, set: ((Settings) -> Settings) -> Unit) = Card {
             )
         }
     }, Modifier.padding(horizontal = 4.dp)) { Text(tr(R.string.reset_look)) }
+}
+
+/** The keyboard's theme and height. The same can be changed on the keyboard itself. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun KeyboardLookCard(s: Settings, set: ((Settings) -> Settings) -> Unit) = Card {
+    val context = LocalContext.current
+    val height = tr(R.string.height)
+    Labelled(tr(R.string.theme)) {
+        FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            KeyColours.themes.forEach { t ->
+                val chosen = s.keyboardTheme == t
+                Column(
+                    Modifier.selectable(chosen, role = Role.RadioButton) { set { it.copy(keyboardTheme = t) } },
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    TinyKeyboard(KeyColours.of(s, context, t), chosen)
+                    Text(tr(t.label()), style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+    // the other themes bring a colour of their own
+    if (s.keyboardTheme == KeyTheme.Boli || s.keyboardTheme == KeyTheme.Black) Labelled(tr(R.string.colour)) { Swatches(s) { c -> set { it.copy(bubbleColour = c) } } }
+    Labelled(height, "${s.keyboardHeight}%") {
+        Slider(
+            s.keyboardHeight.toFloat(), { v -> set { it.copy(keyboardHeight = (v / 5).roundToInt() * 5) } }, Modifier.semantics { contentDescription = height },
+            valueRange = KEYBOARD_HEIGHTS.first.toFloat()..KEYBOARD_HEIGHTS.last.toFloat(),
+        )
+    }
+}
+
+@Composable
+private fun TinyKeyboard(c: KeyColours, chosen: Boolean) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier.border(if (chosen) 2.dp else 1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, shape)
+            .background(Color(c.ground), shape).padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        @Composable fun key(width: Int, colour: Int) = Box(Modifier.size(width.dp, 12.dp).background(Color(colour), RoundedCornerShape(3.dp)))
+        repeat(2) { Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(5) { key(10, c.plate) } } }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { key(10, c.side); key(38, c.plate); key(10, c.accent) }
+    }
 }
 
 @Composable

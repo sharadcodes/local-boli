@@ -35,6 +35,8 @@ class AiClient(private val key: () -> String) {
             }
         }
         val answer = request(config.url, "chat/completions", body.toString())
+        // half an answer must never replace a whole text
+        if (runCatching { answer.getValue("choices").jsonArray.first().jsonObject.getValue("finish_reason").jsonPrimitive.content }.getOrNull() == "length") throw Problem(R.string.error_ai_long)
         return Prompts.unwrap(content(answer)).ifEmpty { throw Problem(R.string.error_ai_empty) }
     }
 

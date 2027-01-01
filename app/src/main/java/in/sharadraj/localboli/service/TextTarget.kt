@@ -8,10 +8,12 @@ import android.os.Bundle
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import `in`.sharadraj.localboli.text.TextPipeline
+import kotlinx.coroutines.delay
 
 /** Reads and writes the text field that has the cursor, in whatever app is in front. */
 class TextTarget(private val service: AccessibilityService) {
-    enum class Result { Written, Copied, Refused }
+    /** [Unsure]: sent to the field but not seen in it, so it is on the clipboard too. */
+    enum class Result { Written, Unsure, Copied, Refused }
 
     fun field(): AccessibilityNodeInfo? = service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable }
 
@@ -24,17 +26,41 @@ class TextTarget(private val service: AccessibilityService) {
         return if (from in 0 until to && to <= t.length) t.substring(from, to) else ""
     }
 
-    fun write(text: String): Result {
-        val f = field()
-        if (f?.isPassword == true) return Result.Refused
-        if (writeAsKeyboard(text)) return Result.Written
-        if (f != null && (setText(f, text) || paste(f, text))) return Result.Written
+    /**
+     * Apps differ in what they accept, and some take a text without using it. So each way is checked, and the next one
+     * is tried only when the field can be read and has not changed: otherwise the text could be there twice.
+     */
+    suspend fun write(text: String): Result {
+        val start = field()
+        if (start?.isPassword == true) return Result.Refused
+        val oldField = readable(start)
+        val oldBefore = beforeCursor()
+        var sent = false
+        for (way in listOf(::writeAsKeyboard, ::setText, ::paste)) {
+            val now = field()
+            if (now?.isPassword == true) return Result.Refused
+            if (!way(now, text)) continue
+            sent = true
+            if (seenSoon { landed(oldBefore, beforeCursor(), text) || landed(oldField, readable(field()), text) }) return Result.Written
+            val newField = readable(field())
+            if (newField == null || newField != oldField || beforeCursor() != oldBefore) break
+        }
         copy(text)
-        return Result.Copied
+        return if (sent) Result.Unsure else Result.Copied
+    }
+
+    /** What the field holds, read anew. */
+    private fun readable(f: AccessibilityNodeInfo?): String? = f?.takeUnless { it.isPassword }?.apply { refresh() }?.content()?.toString()
+
+    private fun beforeCursor(): String? {
+        if (Build.VERSION.SDK_INT < 33) return null
+        val around = service.inputMethod?.takeIf { it.currentInputStarted }?.currentInputConnection?.getSurroundingText(LOOK_BACK, 0, 0) ?: return null
+        return around.text.substring(0, minOf(around.selectionStart, around.selectionEnd).coerceIn(0, around.text.length))
     }
 
     /** Android 13+: types through the same channel a keyboard uses, which works in every app that accepts typing. */
-    private fun writeAsKeyboard(text: String): Boolean {
+    @Suppress("UNUSED_PARAMETER") // one shape for all three ways
+    private fun writeAsKeyboard(f: AccessibilityNodeInfo?, text: String): Boolean {
         if (Build.VERSION.SDK_INT < 33) return false
         val method = service.inputMethod?.takeIf { it.currentInputStarted } ?: return false
         val connection = method.currentInputConnection ?: return false
@@ -44,7 +70,8 @@ class TextTarget(private val service: AccessibilityService) {
         return true
     }
 
-    private fun setText(f: AccessibilityNodeInfo, text: String): Boolean {
+    private fun setText(f: AccessibilityNodeInfo?, text: String): Boolean {
+        if (f == null) return false
         // Web pages and custom editors often accept the action without updating themselves; they get a paste.
         if (AccessibilityAction.ACTION_SET_TEXT !in f.actionList || f.className?.toString() != "android.widget.EditText" || f.isInWebView()) return false
         val old = f.content()
@@ -71,7 +98,8 @@ class TextTarget(private val service: AccessibilityService) {
         return false
     }
 
-    private fun paste(f: AccessibilityNodeInfo, text: String): Boolean {
+    private fun paste(f: AccessibilityNodeInfo?, text: String): Boolean {
+        if (f == null) return false
         val old = f.content()
         copy(TextPipeline.fit(text, old.substring(0, f.textSelectionStart.coerceIn(0, old.length))))
         return f.performAction(AccessibilityNodeInfo.ACTION_PASTE)
@@ -80,4 +108,24 @@ class TextTarget(private val service: AccessibilityService) {
     private fun copy(text: String) {
         service.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Local Boli", text))
     }
+}
+
+/** How much text before the cursor to compare. */
+const val LOOK_BACK = 300
+
+/** Apps take a moment to show new text, web pages the longest. */
+suspend fun seenSoon(look: () -> Boolean): Boolean {
+    for (wait in longArrayOf(60, 140, 300, 500)) {
+        delay(wait)
+        if (look()) return true
+    }
+    return false
+}
+
+/** Whether a field that held [old] has received [text], now that it holds [now]. Null: it cannot be read. */
+fun landed(old: String?, now: String?, text: String): Boolean {
+    if (now == null || now == old) return false
+    // Apps may change the spaces and line breaks, and only the end of a long text is in reach.
+    fun String.solid() = filterNot { it.isWhitespace() || it == '\u200b' }
+    return text.solid().takeLast(40) in now.solid()
 }
