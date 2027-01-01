@@ -29,6 +29,8 @@ class Parts(private val context: Context, val colours: KeyColours, private val f
         textSize = size
         typeface = face
         setTextColor(if (faint) quiet else colours.ink)
+        // the font leaves room for the signs of many scripts, which would push the letters up
+        includeFontPadding = false
         maxLines = 3
         ellipsize = TextUtils.TruncateAt.END
     }
@@ -58,7 +60,7 @@ class Parts(private val context: Context, val colours: KeyColours, private val f
         val ink = if (on == true) colours.onAccent else colours.ink
         background = round(if (on == true) colours.accent else colours.plate, 12)
         setPadding(dp(2), dp(4), dp(2), dp(4))
-        addView(if (sign is Int) ImageView(context).apply { setImageResource(sign); setColorFilter(ink); scaleType = ImageView.ScaleType.FIT_CENTER } else text(sign as String, 15f).apply { setTextColor(ink); gravity = Gravity.CENTER; maxLines = 1; includeFontPadding = false }, LayoutParams(LayoutParams.MATCH_PARENT, dp(24)))
+        addView(if (sign is Int) ImageView(context).apply { setImageResource(sign); setColorFilter(ink); scaleType = ImageView.ScaleType.FIT_CENTER } else text(sign as String, 15f).apply { setTextColor(ink); gravity = Gravity.CENTER; maxLines = 1 }, LayoutParams(LayoutParams.MATCH_PARENT, dp(24)))
         addView(text(label, 11.5f).apply { setTextColor(ink); gravity = Gravity.CENTER; maxLines = 2 }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(3) })
         contentDescription = label
         pressable(act)
