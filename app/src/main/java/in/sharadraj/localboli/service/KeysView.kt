@@ -9,14 +9,15 @@ import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.os.SystemClock
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import `in`.sharadraj.localboli.text.Glide
 import kotlin.math.abs
-
-/** [plate]: behind a letter; [side]: behind the other keys; [accent]: behind enter. */
-class KeyColours(val ground: Int, val ink: Int, val plate: Int, val side: Int, val pressed: Int, val accent: Int, val onAccent: Int)
+import kotlin.math.hypot
 
 /** One key. Screen readers see it as a button; everyone else's touches go through [KeysView]. */
 @SuppressLint("ViewConstructor")
@@ -85,14 +86,22 @@ class KeysView(context: Context, private val listener: Listener) : LinearLayout(
         fun onChosen(write: Boolean)
         /** The cursor moves by this many places. */
         fun onSlide(steps: Int)
+        /** A finger has drawn this, in keys: one is 1 wide and 1 high. */
+        fun onGlide(line: List<Glide.Point>)
     }
 
-    private class Finger(var view: KeyView, val x: Float) { var choosing = false; var slid = false; var from = x; var done = false }
+    private class Finger(var view: KeyView, val x: Float) { var choosing = false; var slid = false; var from = x; var done = false; var held = false; var gliding = false; val line = ArrayList<Glide.Point>() }
+    private class Dot(val x: Float, val y: Float, val time: Long)
 
     private val handler = Handler(Looper.getMainLooper())
     private val density = resources.displayMetrics.density
     private val fingers = HashMap<Int, Finger>()
     val views = ArrayList<KeyView>()
+    /** Whether sliding over the letters writes words. */
+    var glides = false
+    private var columns = 1f
+    private val trail = ArrayDeque<Dot>()
+    private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; style = Paint.Style.STROKE }
 
     private val repeat = object : Runnable {
         override fun run() {
@@ -103,17 +112,21 @@ class KeysView(context: Context, private val listener: Listener) : LinearLayout(
     }
     private val hold = Runnable {
         val f = fingers.values.singleOrNull { !it.done } ?: return@Runnable
-        if (f.slid || !listener.onHold(f.view)) return@Runnable
-        if (f.view.key.act == Act.Text) f.choosing = true else release(f, write = false)
+        // On the space bar, the cursor can still be moved; only letting go means the list of keyboards.
+        if (f.view.key.act == Act.Space) { f.held = true; f.view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); return@Runnable }
+        if (f.slid || f.gliding || !listener.onHold(f.view)) return@Runnable
+        f.choosing = true
     }
 
     init { orientation = VERTICAL }
 
-    fun show(rows: List<List<KeyView>>, rowHeight: Int) {
+    fun show(rows: List<List<KeyView>>, accent: Int) {
+        trailPaint.color = accent
         stop()
         removeAllViews()
         views.clear()
         val widest = rows.maxOf { r -> r.sumOf { it.key.width.toDouble() } }.toFloat()
+        columns = widest
         for (row in rows) {
             addView(LinearLayout(context).apply {
                 weightSum = widest
@@ -123,7 +136,7 @@ class KeysView(context: Context, private val listener: Listener) : LinearLayout(
                     v.setOnClickListener { listener.onKey(v.key, v) } // from a screen reader
                     addView(v, LayoutParams(0, LayoutParams.MATCH_PARENT, v.key.width))
                 }
-            }, LayoutParams(LayoutParams.MATCH_PARENT, rowHeight))
+            }, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         }
     }
 
@@ -143,7 +156,10 @@ class KeysView(context: Context, private val listener: Listener) : LinearLayout(
                 for (f in fingers.values) release(f, write = true)
                 down(e.getPointerId(i), e.getX(i), e.getY(i))
             }
-            MotionEvent.ACTION_MOVE -> for (p in 0 until e.pointerCount) fingers[e.getPointerId(p)]?.let { move(it, e.getX(p), e.getY(p)) }
+            MotionEvent.ACTION_MOVE -> for (p in 0 until e.pointerCount) fingers[e.getPointerId(p)]?.let { f ->
+                if (glides) for (h in 0 until e.historySize) draw(f, e.getHistoricalX(p, h), e.getHistoricalY(p, h))
+                move(f, e.getX(p), e.getY(p))
+            }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> fingers.remove(e.getPointerId(i))?.let { release(it, write = true) }
             MotionEvent.ACTION_CANCEL -> stop()
         }
@@ -152,7 +168,9 @@ class KeysView(context: Context, private val listener: Listener) : LinearLayout(
 
     private fun down(id: Int, x: Float, y: Float) {
         val v = at(x, y) ?: return
-        fingers[id] = Finger(v, x)
+        val f = Finger(v, x)
+        fingers[id] = f
+        draw(f, x, y)
         v.isPressed = true
         listener.onPress(v)
         handler.removeCallbacks(hold)
@@ -172,8 +190,16 @@ class KeysView(context: Context, private val listener: Listener) : LinearLayout(
                 val steps = ((x - f.from) / (11 * density)).toInt()
                 if (steps != 0) { f.from += steps * 11 * density; listener.onSlide(steps) }
             }
-            // A finger that rolls on to the next letter means that one.
+            f.gliding -> draw(f, x, y)
+            // A finger that rolls on to the next letter means that one, unless it goes on from there.
             f.view.key.act == Act.Text -> {
+                draw(f, x, y)
+                if (glides && length(f.line) > GLIDE_FROM && at(x, y) !== at(f.line[0].x * width / columns, f.line[0].y * height / childCount)) {
+                    f.gliding = true
+                    f.view.isPressed = false
+                    handler.removeCallbacks(hold)
+                    return listener.onPress(null)
+                }
                 val v = at(x, y) ?: return
                 val out = x < f.view.left - 6 * density || x > f.view.right + 6 * density || v.parent !== f.view.parent
                 if (v === f.view || v.key.act != Act.Text || !out) return
@@ -187,6 +213,32 @@ class KeysView(context: Context, private val listener: Listener) : LinearLayout(
         }
     }
 
+    /** Remembers where a finger on the letters has been, and shows it once it glides. */
+    private fun draw(f: Finger, x: Float, y: Float) {
+        if (!glides || f.done || f.choosing || f.view.key.act != Act.Text) return
+        f.line += Glide.Point(x * columns / width, y * childCount / height)
+        if (!f.gliding) return
+        trail += Dot(x, y, SystemClock.uptimeMillis())
+        invalidate()
+    }
+
+    private fun length(l: List<Glide.Point>) = (1 until l.size).sumOf { hypot(l[it].x - l[it - 1].x, l[it].y - l[it - 1].y).toDouble() }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        val now = SystemClock.uptimeMillis()
+        while (trail.isNotEmpty() && now - trail.first().time > TRAIL_MS) trail.removeFirst()
+        if (trail.isEmpty()) return
+        for (i in 1 until trail.size) {
+            val (a, b) = trail[i - 1] to trail[i]
+            val fresh = 1 - (now - b.time) / TRAIL_MS.toFloat()
+            trailPaint.strokeWidth = (2 + 6 * fresh) * density
+            trailPaint.alpha = (200 * fresh).toInt()
+            canvas.drawLine(a.x, a.y, b.x, b.y, trailPaint)
+        }
+        postInvalidateOnAnimation()
+    }
+
     private fun release(f: Finger, write: Boolean) {
         if (f.done) return
         f.done = true
@@ -196,6 +248,8 @@ class KeysView(context: Context, private val listener: Listener) : LinearLayout(
         when {
             f.choosing -> listener.onChosen(write)
             f.view.key.act == Act.Delete -> handler.removeCallbacks(repeat)
+            f.gliding -> { trail.clear(); invalidate(); if (write) listener.onGlide(f.line) }
+            f.held && !f.slid -> if (write) listener.onHold(f.view)
             write && !f.slid -> listener.onKey(f.view.key, f.view)
         }
     }
@@ -211,5 +265,10 @@ class KeysView(context: Context, private val listener: Listener) : LinearLayout(
         stop()
     }
 
-    private companion object { const val HOLD_MS = 320L }
+    private companion object {
+        const val HOLD_MS = 320L
+        const val TRAIL_MS = 350L
+        /** In keys. Less is a finger that has slipped. */
+        const val GLIDE_FROM = 0.85
+    }
 }

@@ -258,9 +258,6 @@
     <string name="open_keyboards">Ouvrir la liste des claviers</string>
     <string name="choose_keyboard">Choisir le clavier</string>
     <string name="way_button">Bouton flottant</string>
-    <string name="tile">Tuile dans les réglages rapides</string>
-    <string name="tile_add">Ajoute aux réglages rapides une tuile qui ouvre la liste des claviers</string>
-    <string name="tile_by_hand">Ouvrez les réglages rapides, touchez le crayon et ajoutez la tuile Choisir le clavier</string>
     <string name="copied_unsure">Le texte manque ? Il est copié, collez-le.</string>
     <string name="ways">Votre façon de parler</string>
     <string name="ways_change">Touchez pour choisir une autre façon</string>
@@ -282,7 +279,7 @@
     <string name="ways_text">Les deux écrivent là où se trouve le curseur. Vous pourrez changer plus tard.</string>
     <string name="keyboard_good1">Sans autorisation d\'accessibilité</string>
     <string name="keyboard_good2">Lettres, chiffres, émojis et micro au même endroit</string>
-    <string name="keyboard_but">Il remplace votre clavier habituel. La saisie par glissement et la correction automatique n\'existent pas encore.</string>
+    <string name="keyboard_but">Il remplace votre clavier habituel. La correction automatique n\'existe pas encore.</string>
     <string name="other_keyboard">Autre clavier</string>
     <string name="try_keyboard_text">Touchez le champ et écrivez, ou touchez le micro et parlez. Maintenez la barre d\'espace pour choisir un autre clavier.</string>
     <string name="turn_on_keyboard">Activez le clavier Boli</string>
@@ -301,4 +298,16 @@
     <string name="key_language">Langue suivante</string>
     <string name="key_emoji">Émojis</string>
     <string name="key_space">Espace</string>
+    <string name="glide">Saisie par glissement</string>
+    <string name="glide_text">Glissez de lettre en lettre pour écrire un mot</string>
+    <string name="key_look">Thème et hauteur</string>
+    <string name="theme">Thème</string>
+    <string name="height">Hauteur</string>
+    <string name="theme_boli">Boli</string>
+    <string name="theme_phone">Fond d\'écran</string>
+    <string name="theme_black">Noir</string>
+    <string name="theme_ocean">Océan</string>
+    <string name="theme_forest">Forêt</string>
+    <string name="theme_rose">Rose</string>
+    <string name="theme_violet">Violet</string>
 </resources>

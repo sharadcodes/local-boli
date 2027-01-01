@@ -258,9 +258,6 @@
     <string name="open_keyboards">Открыть список клавиатур</string>
     <string name="choose_keyboard">Выбрать клавиатуру</string>
     <string name="way_button">Плавающая кнопка</string>
-    <string name="tile">Плитка в быстрых настройках</string>
-    <string name="tile_add">Добавляет в быстрые настройки плитку, которая открывает список клавиатур</string>
-    <string name="tile_by_hand">Откройте быстрые настройки, нажмите карандаш и добавьте плитку «Выбрать клавиатуру»</string>
     <string name="copied_unsure">Текст не появился? Он скопирован, просто вставьте его.</string>
     <string name="ways">Как вы диктуете</string>
     <string name="ways_change">Нажмите, чтобы выбрать другой способ</string>
@@ -282,7 +279,7 @@
     <string name="ways_text">Оба пишут там, где стоит курсор. Потом можно передумать.</string>
     <string name="keyboard_good1">Без доступа к специальным возможностям</string>
     <string name="keyboard_good2">Буквы, цифры, эмодзи и микрофон в одном месте</string>
-    <string name="keyboard_but">Она заменяет обычную клавиатуру. Ввода росчерком и автоисправления пока нет.</string>
+    <string name="keyboard_but">Она заменяет обычную клавиатуру. Автоисправления пока нет.</string>
     <string name="other_keyboard">Другая клавиатура</string>
     <string name="try_keyboard_text">Нажмите на поле и печатайте или нажмите микрофон и говорите. Удерживайте пробел, чтобы выбрать другую клавиатуру.</string>
     <string name="turn_on_keyboard">Включите клавиатуру Boli</string>
@@ -301,4 +298,16 @@
     <string name="key_language">Следующий язык</string>
     <string name="key_emoji">Эмодзи</string>
     <string name="key_space">Пробел</string>
+    <string name="glide">Ввод росчерком</string>
+    <string name="glide_text">Ведите палец от буквы к букве, чтобы написать слово</string>
+    <string name="key_look">Тема и высота</string>
+    <string name="theme">Тема</string>
+    <string name="height">Высота</string>
+    <string name="theme_boli">Boli</string>
+    <string name="theme_phone">Обои</string>
+    <string name="theme_black">Чёрная</string>
+    <string name="theme_ocean">Океан</string>
+    <string name="theme_forest">Лес</string>
+    <string name="theme_rose">Розовая</string>
+    <string name="theme_violet">Фиолетовая</string>
 </resources>

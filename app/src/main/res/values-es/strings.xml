@@ -258,9 +258,6 @@
     <string name="open_keyboards">Abrir lista de teclados</string>
     <string name="choose_keyboard">Elegir teclado</string>
     <string name="way_button">Botón flotante</string>
-    <string name="tile">Mosaico en ajustes rápidos</string>
-    <string name="tile_add">Añade a los ajustes rápidos un mosaico que abre la lista de teclados</string>
-    <string name="tile_by_hand">Abre los ajustes rápidos, toca el lápiz y añade el mosaico Elegir teclado</string>
     <string name="copied_unsure">¿Falta el texto? Está copiado, solo pégalo.</string>
     <string name="ways">Cómo hablas</string>
     <string name="ways_change">Toca para elegir otra forma</string>
@@ -282,7 +279,7 @@
     <string name="ways_text">Los dos escriben donde está el cursor. Puedes cambiar después.</string>
     <string name="keyboard_good1">Sin permiso de accesibilidad</string>
     <string name="keyboard_good2">Letras, números, emojis y micrófono en un solo lugar</string>
-    <string name="keyboard_but">Sustituye a tu teclado habitual. Aún no tiene escritura por deslizamiento ni corrección automática.</string>
+    <string name="keyboard_but">Sustituye a tu teclado habitual. Aún no tiene corrección automática.</string>
     <string name="other_keyboard">Otro teclado</string>
     <string name="try_keyboard_text">Toca el campo y escribe, o toca el micrófono y habla. Mantén pulsada la barra espaciadora para elegir otro teclado.</string>
     <string name="turn_on_keyboard">Activa el teclado Boli</string>
@@ -301,4 +298,16 @@
     <string name="key_language">Siguiente idioma</string>
     <string name="key_emoji">Emojis</string>
     <string name="key_space">Espacio</string>
+    <string name="glide">Escritura deslizando</string>
+    <string name="glide_text">Desliza de letra en letra para escribir una palabra</string>
+    <string name="key_look">Tema y altura</string>
+    <string name="theme">Tema</string>
+    <string name="height">Altura</string>
+    <string name="theme_boli">Boli</string>
+    <string name="theme_phone">Fondo de pantalla</string>
+    <string name="theme_black">Negro</string>
+    <string name="theme_ocean">Océano</string>
+    <string name="theme_forest">Bosque</string>
+    <string name="theme_rose">Rosa</string>
+    <string name="theme_violet">Violeta</string>
 </resources>

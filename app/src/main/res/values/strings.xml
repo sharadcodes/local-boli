@@ -259,9 +259,6 @@
     <string name="open_keyboards">Open keyboard list</string>
     <string name="choose_keyboard">Choose keyboard</string>
     <string name="way_button">Floating button</string>
-    <string name="tile">Tile in Quick Settings</string>
-    <string name="tile_add">Adds a tile to Quick Settings that opens the keyboard list</string>
-    <string name="tile_by_hand">Pull down the Quick Settings, tap the pencil and add the Choose keyboard tile</string>
     <string name="copied_unsure">Text missing? It is copied, so just paste it.</string>
     <string name="ways">How you speak</string>
     <string name="ways_change">Tap to choose another way</string>
@@ -283,7 +280,7 @@
     <string name="ways_text">Both write where your cursor is. You can change your mind later.</string>
     <string name="keyboard_good1">No accessibility permission</string>
     <string name="keyboard_good2">Letters, numbers, emoji and a microphone in one place</string>
-    <string name="keyboard_but">It replaces your usual keyboard. Swipe typing and automatic correction are not there yet.</string>
+    <string name="keyboard_but">It replaces your usual keyboard. Automatic correction is not there yet.</string>
     <string name="other_keyboard">Other keyboard</string>
     <string name="try_keyboard_text">Tap the field and type, or tap the microphone and speak. Hold the space bar to choose another keyboard.</string>
     <string name="turn_on_keyboard">Turn on the Boli keyboard</string>
@@ -302,4 +299,16 @@
     <string name="key_language">Next language</string>
     <string name="key_emoji">Emoji</string>
     <string name="key_space">Space</string>
+    <string name="glide">Glide typing</string>
+    <string name="glide_text">Slide from letter to letter to write a word</string>
+    <string name="key_look">Theme and height</string>
+    <string name="theme">Theme</string>
+    <string name="height">Height</string>
+    <string name="theme_boli">Boli</string>
+    <string name="theme_phone">Wallpaper</string>
+    <string name="theme_black">Black</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_forest">Forest</string>
+    <string name="theme_rose">Rose</string>
+    <string name="theme_violet">Violet</string>
 </resources>

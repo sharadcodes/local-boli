@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -195,7 +197,7 @@ private fun TryIt(button: Boolean) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(tr(R.string.try_it), style = MaterialTheme.typography.titleMedium)
             Text(tr(if (button) R.string.try_it_text else R.string.try_keyboard_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text(tr(R.string.words_here)) }, minLines = 2, shape = RoundedCornerShape(14.dp))
+            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text(tr(R.string.words_here)) }, minLines = 2, shape = RoundedCornerShape(14.dp), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
         }
     }
 }

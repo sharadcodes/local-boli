@@ -1,13 +1,17 @@
 package `in`.sharadraj.localboli.service
 
 import `in`.sharadraj.localboli.engine.baseCode
+import `in`.sharadraj.localboli.text.Glide
 import java.util.Locale
 
 /** What a key does, if it is not writing its own text. */
 enum class Act { Text, Shift, Delete, Symbols, MoreSymbols, Letters, Language, Emoji, Space, Enter }
 
 /** [others]: what holding the key offers, the likeliest first. [shifted]: null where shift simply makes a capital. */
-class Key(val text: String, val act: Act = Act.Text, val width: Float = 1f, val others: List<String> = emptyList(), val shifted: String? = null)
+class Key(val text: String, val act: Act = Act.Text, val width: Float = 1f, val others: List<String> = emptyList(), val shifted: String? = null) {
+    /** Every single letter that this key can write, its own first. */
+    fun letters(): String = (listOf(text, shifted.orEmpty()) + others).filter { it.length == 1 && !it[0].isDigit() }.joinToString("").lowercase()
+}
 
 /** The letters of one language, as on its usual keyboards. Rows are split at spaces. */
 class Layout(val language: String, private val rows: List<String>, private val shifted: List<String>? = null, private val accents: Map<String, String> = emptyMap(), val stop: String = ".") {
@@ -32,6 +36,19 @@ class Layout(val language: String, private val rows: List<String>, private val s
             listOf(Key("", Act.Shift, side)) + letters[2] + Key("", Act.Delete, side),
             bottom,
         )
+    }
+
+    /** How many letters wide the keyboard is. */
+    val columns = rows.maxOf { it.split(' ').size }
+
+    /** Where the letters are, for [Glide]; as [KeysView] places them, without the row of numbers. */
+    fun places(): List<Glide.Key> = keys(false, emptyList()).take(3).flatMapIndexed { y, row ->
+        var x = (columns - row.sumOf { it.width.toDouble() }.toFloat()) / 2
+        row.mapNotNull { k ->
+            val middle = x + k.width / 2
+            x += k.width
+            if (k.act == Act.Text) Glide.Key(k.letters(), middle, y + 0.5f) else null
+        }
     }
 
     companion object {

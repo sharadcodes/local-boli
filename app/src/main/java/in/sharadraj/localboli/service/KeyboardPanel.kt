@@ -17,7 +17,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import `in`.sharadraj.localboli.R
 import `in`.sharadraj.localboli.data.Appearance
-import `in`.sharadraj.localboli.data.BubbleFill
 import `in`.sharadraj.localboli.data.Settings
 import `in`.sharadraj.localboli.data.SettingsStore
 import `in`.sharadraj.localboli.localized
@@ -54,6 +53,7 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
     private val enter = key(R.drawable.ic_enter)
 
     private var look = Look.of(settings.now, context)
+    private var colours = KeyColours.of(settings.now, context)
     private var phase = Phase.Idle
     private var held = false
     private var text = ""
@@ -99,9 +99,9 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
     fun applySettings() {
         val s = settings.now
         look = Look.of(s, context)
-        val dark = isDark(s, context)
-        val ink = if (dark) PAPER else INK
-        setBackgroundColor(if (dark) INK else PAPER)
+        colours = KeyColours.of(s, context)
+        val ink = colours.ink
+        setBackgroundColor(colours.ground)
         caption.setTextColor(ink)
         wave.setColour(ink)
         style.setTextColor(ink)
@@ -157,9 +157,7 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
         caption.alpha = if (message == null && text.isEmpty()) 0.7f else 1f
         cancel.visibility = if ((listening && !held) || busy) VISIBLE else INVISIBLE
         wave.visibility = if (listening) VISIBLE else INVISIBLE
-        // Always in the user's colour: on this panel, a dark button could not be told from the background.
-        val coloured = settings.now.bubbleFill == BubbleFill.Colour
-        val (fill, sign) = look.strong(coloured)
+        val (fill, sign) = colours.accent to colours.onAccent
         main.background = GradientDrawable().apply {
             cornerRadius = dp(MAIN) * settings.now.bubbleShape.corner
             setColor(fill)

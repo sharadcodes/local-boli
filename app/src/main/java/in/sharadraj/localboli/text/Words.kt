@@ -4,13 +4,13 @@ import java.text.Normalizer
 import java.util.Locale
 
 /** Suggests words while typing, from a list with the commonest word first. Nothing that is typed is kept. */
-class Words(list: List<String>, private val locale: Locale) {
+class Words(val list: List<String>, private val locale: Locale) {
     private class Word(val text: String, val plain: String, val rank: Int)
 
     private val words = list.mapIndexed { i, w -> Word(w, plain(w), i) }.sortedBy { it.plain }
 
     /** Without capitals, accents and apostrophes, so that "cafe" finds "café" and "dont" finds "don't". */
-    private fun plain(w: String): String {
+    internal fun plain(w: String): String {
         val small = w.lowercase(locale).filter { it != '\'' && it != '’' }
         return if (small.all { it < '\u0080' } || small.any { it in '\u0900'..'\u097f' }) small else Normalizer.normalize(small, Normalizer.Form.NFD).replace(MARKS, "")
     }

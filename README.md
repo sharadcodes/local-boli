@@ -73,8 +73,16 @@ Everything beyond plain dictation is optional and can be switched off.
 <img src="docs/images/keyboard.png" alt="The Boli keyboard with its letters, and while it listens" width="640">
 
 The keyboard has layouts for English, Hindi (InScript), Spanish, Portuguese, French, German and Russian, numbers, signs
-and emoji, and suggests words without the internet. Hold a letter for its accents, slide on the space bar to move the
-cursor, and hold the space bar to change to another keyboard. It has no swipe typing and no automatic correction yet.
+and emoji, and suggests words without the internet.
+
+- **Glide** from letter to letter to write a word in one line. Other words you may have meant appear above the keys.
+- **Slide on the space bar** to move the cursor. Hold it, and let go, to change to another keyboard.
+- **Hold a letter** for its accents.
+- **Tap the palette** above the keys for the height and the theme: Boli, the colors of your wallpaper (Android 12 and newer), black, ocean, forest, rose or violet.
+
+It has no automatic correction yet.
+
+<img src="docs/images/themes.png" alt="The Boli keyboard in six themes" width="640">
 
 **"Restricted setting"?** Android says this about apps from outside the Play Store. Open the phone's settings for the
 Local Boli app, tap **⋮** at the top right, choose **Allow restricted settings**, and try again.
@@ -128,7 +136,7 @@ If Local Boli saves you ten minutes of typing, here are four ways to give one ba
 Translations, bug reports and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build the app and
 where things are.
 
-Ideas for later: a Quick Settings tile, recognition on your own server, and spoken commands in more languages.
+Ideas for later: recognition on your own server, and spoken commands in more languages.
 
 ## License
 

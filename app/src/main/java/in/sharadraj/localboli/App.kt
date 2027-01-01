@@ -11,6 +11,8 @@ import `in`.sharadraj.localboli.engine.Catalog
 import `in`.sharadraj.localboli.engine.Engine
 import `in`.sharadraj.localboli.engine.ModelStore
 import `in`.sharadraj.localboli.engine.phoneLanguages
+import `in`.sharadraj.localboli.service.Layout
+import `in`.sharadraj.localboli.text.Glide
 import `in`.sharadraj.localboli.text.Words
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,14 +40,18 @@ class App : Application() {
 
     /** Our keyboard is open, so the button is not needed. */
     val keyboardOpen = MutableStateFlow(false)
-    /** Until this moment (elapsedRealtime) our keyboard was just chosen from the list, and should open by itself. */
-    var openKeyboardUntil = 0L
 
     private var wordsInUse: Pair<String, Words>? = null
     /** The words the keyboard suggests in [language]. Slow the first time. */
     @Synchronized
     fun words(language: String): Words = wordsInUse?.takeIf { it.first == language }?.second
         ?: Words(assets.open("words/$language.txt").bufferedReader().readLines(), Locale.forLanguageTag(language)).also { wordsInUse = language to it }
+
+    /** Finds drawn words in this layout. Slow. */
+    fun glide(layout: Layout): Glide {
+        val words = words(layout.language)
+        return Glide(words.list, layout.places(), words::plain)
+    }
 
     @Suppress("DEPRECATION") // the constants are; the callback is not
     override fun onTrimMemory(level: Int) {

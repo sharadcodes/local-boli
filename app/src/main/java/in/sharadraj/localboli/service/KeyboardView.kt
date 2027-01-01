@@ -19,9 +19,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import `in`.sharadraj.localboli.R
-import `in`.sharadraj.localboli.data.BubbleFill
 import `in`.sharadraj.localboli.data.SettingsStore
 import `in`.sharadraj.localboli.localized
+import `in`.sharadraj.localboli.text.Glide
 import kotlin.math.abs
 
 /**
@@ -36,6 +36,8 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         /** Moves the cursor by this many places. */
         fun onMove(steps: Int)
         fun onSuggestion(word: String)
+        /** A word was drawn over the letters; [capital] gives it the capitals that shift asks for. */
+        fun onGlide(line: List<Glide.Point>, capital: (String) -> String)
         /** To the keyboard before this one. */
         fun onOtherKeyboard()
         fun onKeyboardList()
@@ -43,7 +45,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         fun onLayout(layout: Layout)
     }
 
-    private enum class Page { Letters, Signs, MoreSigns, Numbers, Emoji }
+    private enum class Page { Letters, Signs, MoreSigns, Numbers, Emoji, Look }
     private enum class Shift { Off, Once, Lock }
 
     private val density = resources.displayMetrics.density
@@ -53,6 +55,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     private val typing = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
     private val bar = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
     private val other = ImageView(context).apply { setImageResource(R.drawable.ic_keyboard); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(10), dp(10), dp(10), dp(10)) }
+    private val adjust = ImageView(context).apply { setImageResource(R.drawable.ic_palette); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(10), dp(10), dp(10), dp(10)) }
     private val words = List(SUGGESTIONS) { word() }
     private val style = TextView(context).apply { textSize = 13f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER; setPadding(dp(14), 0, dp(14), 0) }
     private val middle = FrameLayout(context)
@@ -72,7 +75,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     /** The user has pressed shift, so the field has no say until the next letter. */
     private var byHand = false
     private var lastShift = -1000L
-    private var colours = colours()
+    private var colours = KeyColours.of(settings.now, context)
     private var type = 0
     private var options = 0
     private var others = emptyList<String>()
@@ -83,6 +86,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     init {
         clipChildren = false
         bar.addView(other, LinearLayout.LayoutParams(dp(40), dp(40)))
+        bar.addView(adjust, LinearLayout.LayoutParams(dp(40), dp(40)))
         for (w in words) wordRow.addView(w, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         middle.addView(wordRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         middle.addView(style, LayoutParams(LayoutParams.WRAP_CONTENT, dp(32), Gravity.CENTER))
@@ -98,6 +102,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         voice.onRender = ::showVoice
 
         other.setOnClickListener { tick(it); listener.onOtherKeyboard() }
+        adjust.setOnClickListener { tick(it); go(if (page == Page.Look) Page.Letters else Page.Look) }
         style.setOnClickListener { tick(it); listener.onStyle() }
         microphone.setOnTouchListener(voice.tapOrHold())
         microphone.setOnClickListener { listener.onTap() }
@@ -147,17 +152,12 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     /** Ordinary sentences, where two spaces are a full stop. */
     fun isProse() = type and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT && !isPassword && !isAddress()
 
-    private fun colours(): KeyColours {
-        val dark = isDark(settings.now, context)
-        val (fill, sign) = Look.of(settings.now, context).strong(settings.now.bubbleFill == BubbleFill.Colour)
-        return if (dark) KeyColours(INK, PAPER, 0xFF2B313A.toInt(), 0xFF1F242B.toInt(), 0xFF454D59.toInt(), fill, sign)
-        else KeyColours(PAPER, INK, 0xFFFFFFFF.toInt(), 0xFFECE5D6.toInt(), 0xFFD9CFB9.toInt(), fill, sign)
-    }
-
     fun applySettings() {
-        colours = colours()
+        colours = KeyColours.of(settings.now, context)
         setBackgroundColor(colours.ground)
         other.setColorFilter(colours.ink)
+        adjust.setColorFilter(colours.ink)
+        adjust.contentDescription = say(R.string.key_look)
         for (w in words) w.setTextColor(colours.ink)
         style.setTextColor(colours.ink)
         style.background = round((colours.ink and 0xFFFFFF) or 0x1F000000, 16)
@@ -165,7 +165,6 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         preview.setTextColor(colours.ink)
         preview.background = round(colours.pressed, 12)
         choices.background = round(colours.pressed, 12)
-        val look = Look.of(settings.now, context)
         microphone.background = round(colours.accent, 19)
         microphone.setImageDrawable(context.getDrawable(R.drawable.ic_mic)!!.mutate().apply { setTint(colours.onAccent) })
         microphone.setPadding(dp(9), dp(9), dp(9), dp(9))
@@ -191,6 +190,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
             v.text = list.getOrNull(i).orEmpty()
             v.visibility = if (i < list.size) VISIBLE else GONE
         }
+        adjust.visibility = if (list.isEmpty()) VISIBLE else GONE
         style.visibility = if (list.isEmpty() && style.text.isNotEmpty() && !isPassword) VISIBLE else GONE
     }
 
@@ -219,16 +219,19 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
 
     private fun render() {
         below.removeAllViews()
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val rows = when (page) {
-            Page.Letters, Page.Emoji -> layout.keys(settings.now.numberRow, bottom(Key("?123", Act.Symbols, 1.5f)))
+            Page.Letters, Page.Emoji, Page.Look -> layout.keys(settings.now.numberRow, bottom(Key("?123", Act.Symbols, 1.5f)))
             Page.Signs -> Layout.signs(false, bottom(Key(ABC, Act.Letters, 1.5f)))
             Page.MoreSigns -> Layout.signs(true, bottom(Key(ABC, Act.Letters, 1.5f)))
             Page.Numbers -> Layout.numbers()
         }
         // Every page is as tall as the letters, so that nothing jumps.
-        val total = dp(if (landscape) 38 else 52) * (if (settings.now.numberRow && !landscape) 5 else 4)
+        val total = total()
         val size = LayoutParams(LayoutParams.MATCH_PARENT, total).apply { leftMargin = dp(3); rightMargin = dp(3); bottomMargin = dp(4) }
+        if (page == Page.Look) {
+            keys.stop()
+            return below.addView(KeyboardLook(context, settings, colours, face, ::resize, ::applySettings) { go(Page.Letters) }, size.apply { height = maxOf(total, dp(LOOK)) })
+        }
         if (page == Page.Emoji) {
             keys.stop()
             return below.addView(EmojiView(context, settings.now.recentEmoji, colours.ink, ::emojiBottom) { e ->
@@ -237,9 +240,23 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
                 listener.onText(e)
             }, size)
         }
-        keys.show(rows.map { row -> row.map { KeyView(context, it, colours, face) } }, total / rows.size)
+        keys.show(rows.map { row -> row.map { KeyView(context, it, colours, face) } }, colours.accent)
+        keys.glides = page == Page.Letters && settings.now.glide && type and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT && !isPassword && !isAddress()
         below.addView(keys, size)
         label()
+    }
+
+    private fun total(): Int {
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        // lying down, the field above must stay visible
+        val share = if (landscape) settings.now.keyboardHeight.coerceAtMost(110) else settings.now.keyboardHeight
+        return dp((if (landscape) 38 else 52) * (if (settings.now.numberRow && !landscape) 5 else 4) * share / 100f)
+    }
+
+    /** The height has changed, and what is on show stays. */
+    private fun resize() {
+        val child = below.getChildAt(0) ?: return
+        child.layoutParams = child.layoutParams.apply { height = maxOf(total(), dp(LOOK)) }
     }
 
     private fun bottom(first: Key): List<Key> {
@@ -287,7 +304,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     private fun face(v: KeyView) {
         val key = v.key
         v.label = when {
-            key.act == Act.Space -> if (page == Page.Letters && layouts.size > 1) layout.locale.getDisplayLanguage(layout.locale).replaceFirstChar { it.titlecase(layout.locale) } else ""
+            key.act == Act.Space -> if (page == Page.Letters && layouts.size > 1) layout.locale.getDisplayLanguage(layout.locale).replaceFirstChar { it.titlecase(layout.locale) }.let { "‹  $it  ›" } else if (page == Page.Letters) "‹     ›" else ""
             key.act == Act.Letters -> if (layout.language == "hi") "कखग" else if (layout.language == "ru") "АБВ" else ABC
             else -> drawn(written(key))
         }
@@ -433,6 +450,20 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         listener.onMove(steps)
     }
 
+    override fun onGlide(line: List<Glide.Point>) {
+        val rowsAbove = if (settings.now.numberRow) 1f else 0f
+        val s = shift
+        byHand = false
+        if (shift == Shift.Once) setShift(Shift.Off)
+        listener.onGlide(line.map { Glide.Point(it.x, it.y - rowsAbove) }) { w ->
+            when {
+                !layout.capitals || s == Shift.Off -> w
+                s == Shift.Lock -> upper(w)
+                else -> w.replaceFirstChar { it.titlecase(layout.locale) }
+            }
+        }
+    }
+
     private fun say(id: Int) = context.localized().getString(id)
 
     private fun tick(v: View, kind: Int = HapticFeedbackConstants.KEYBOARD_TAP) {
@@ -442,6 +473,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     private companion object {
         const val BAR = 46
         const val CHOICE = 44
+        const val LOOK = 148
         const val SUGGESTIONS = 3
         const val RECENT = 40
         const val ABC = "ABC"

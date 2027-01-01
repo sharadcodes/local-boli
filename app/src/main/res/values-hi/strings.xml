@@ -258,9 +258,6 @@
     <string name="open_keyboards">कीबोर्ड सूची खोलें</string>
     <string name="choose_keyboard">कीबोर्ड चुनें</string>
     <string name="way_button">तैरता बटन</string>
-    <string name="tile">क्विक सेटिंग्स में टाइल</string>
-    <string name="tile_add">क्विक सेटिंग्स में एक टाइल जोड़ता है, जो कीबोर्ड सूची खोलती है</string>
-    <string name="tile_by_hand">क्विक सेटिंग्स नीचे खींचें, पेंसिल टैप करें और \"कीबोर्ड चुनें\" टाइल जोड़ें</string>
     <string name="copied_unsure">टेक्स्ट नहीं दिखा? वह कॉपी हो गया है, बस पेस्ट करें।</string>
     <string name="ways">आप कैसे बोलते हैं</string>
     <string name="ways_change">दूसरा तरीका चुनने के लिए टैप करें</string>
@@ -282,7 +279,7 @@
     <string name="ways_text">दोनों वहीं लिखते हैं जहाँ आपका कर्सर है। बाद में बदल सकते हैं।</string>
     <string name="keyboard_good1">एक्सेसिबिलिटी अनुमति की ज़रूरत नहीं</string>
     <string name="keyboard_good2">अक्षर, नंबर, इमोजी और माइक एक ही जगह</string>
-    <string name="keyboard_but">यह आपके आम कीबोर्ड की जगह लेता है। स्वाइप टाइपिंग और अपने आप सुधार अभी नहीं हैं।</string>
+    <string name="keyboard_but">यह आपके आम कीबोर्ड की जगह लेता है। अपने आप सुधार अभी नहीं है।</string>
     <string name="other_keyboard">दूसरा कीबोर्ड</string>
     <string name="try_keyboard_text">जगह पर टैप करके टाइप करें, या माइक टैप करके बोलें। दूसरा कीबोर्ड चुनने के लिए स्पेस बार दबाए रखें।</string>
     <string name="turn_on_keyboard">बोली कीबोर्ड चालू करें</string>
@@ -301,4 +298,16 @@
     <string name="key_language">अगली भाषा</string>
     <string name="key_emoji">इमोजी</string>
     <string name="key_space">स्पेस</string>
+    <string name="glide">ग्लाइड टाइपिंग</string>
+    <string name="glide_text">शब्द लिखने के लिए अक्षर से अक्षर तक उँगली फिराएँ</string>
+    <string name="key_look">थीम और ऊँचाई</string>
+    <string name="theme">थीम</string>
+    <string name="height">ऊँचाई</string>
+    <string name="theme_boli">बोली</string>
+    <string name="theme_phone">वॉलपेपर</string>
+    <string name="theme_black">काली</string>
+    <string name="theme_ocean">समुद्र</string>
+    <string name="theme_forest">जंगल</string>
+    <string name="theme_rose">गुलाबी</string>
+    <string name="theme_violet">बैंगनी</string>
 </resources>

@@ -258,9 +258,6 @@
     <string name="open_keyboards">Abrir lista de teclados</string>
     <string name="choose_keyboard">Escolher teclado</string>
     <string name="way_button">Botão flutuante</string>
-    <string name="tile">Bloco nas configurações rápidas</string>
-    <string name="tile_add">Adiciona às configurações rápidas um bloco que abre a lista de teclados</string>
-    <string name="tile_by_hand">Abra as configurações rápidas, toque no lápis e adicione o bloco Escolher teclado</string>
     <string name="copied_unsure">O texto não apareceu? Ele foi copiado, é só colar.</string>
     <string name="ways">Como você fala</string>
     <string name="ways_change">Toque para escolher outra forma</string>
@@ -282,7 +279,7 @@
     <string name="ways_text">Os dois escrevem onde está o cursor. Você pode mudar depois.</string>
     <string name="keyboard_good1">Sem permissão de acessibilidade</string>
     <string name="keyboard_good2">Letras, números, emojis e microfone num só lugar</string>
-    <string name="keyboard_but">Substitui seu teclado de sempre. Ainda não tem digitação por gestos nem correção automática.</string>
+    <string name="keyboard_but">Substitui seu teclado de sempre. Ainda não tem correção automática.</string>
     <string name="other_keyboard">Outro teclado</string>
     <string name="try_keyboard_text">Toque no campo e digite, ou toque no microfone e fale. Segure a barra de espaço para escolher outro teclado.</string>
     <string name="turn_on_keyboard">Ative o teclado Boli</string>
@@ -301,4 +298,16 @@
     <string name="key_language">Próximo idioma</string>
     <string name="key_emoji">Emojis</string>
     <string name="key_space">Espaço</string>
+    <string name="glide">Digitação deslizando</string>
+    <string name="glide_text">Deslize de letra em letra para escrever uma palavra</string>
+    <string name="key_look">Tema e altura</string>
+    <string name="theme">Tema</string>
+    <string name="height">Altura</string>
+    <string name="theme_boli">Boli</string>
+    <string name="theme_phone">Papel de parede</string>
+    <string name="theme_black">Preto</string>
+    <string name="theme_ocean">Oceano</string>
+    <string name="theme_forest">Floresta</string>
+    <string name="theme_rose">Rosa</string>
+    <string name="theme_violet">Violeta</string>
 </resources>

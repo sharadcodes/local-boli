@@ -18,6 +18,7 @@ import `in`.sharadraj.localboli.R
 import `in`.sharadraj.localboli.ai.label
 import `in`.sharadraj.localboli.app
 import `in`.sharadraj.localboli.localized
+import `in`.sharadraj.localboli.text.Glide
 import `in`.sharadraj.localboli.text.TextPipeline
 import `in`.sharadraj.localboli.text.Words
 import `in`.sharadraj.localboli.ui.MainActivity
@@ -26,7 +27,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
@@ -41,12 +41,14 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
     private var view: KeyboardView? = null
     private val panel get() = view?.voice
     private var words: Words? = null
+    private var glide: Glide? = null
+    /** The last word that was drawn, with the space before it, and what else it may have been. */
+    private var drawn: Drawn? = null
     private var loading: Job? = null
     private var suggesting: Job? = null
     /** A suggestion has added a space, which a full stop or comma takes back. */
     private var spaceIsOurs = false
     private var lastSpace = 0L
-    private var opening: Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -60,21 +62,6 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
 
     /** In landscape, Android would otherwise cover the app with a text field of its own. */
     override fun onEvaluateFullscreenMode() = false
-
-    override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
-        super.onStartInput(info, restarting)
-        opening?.cancel()
-        if (info == null || info.inputType == InputType.TYPE_NULL || SystemClock.elapsedRealtime() > app.openKeyboardUntil) return
-        // The app is only just coming back to the front, and may not be ready for a keyboard at the first try.
-        opening = scope.launch {
-            for (wait in longArrayOf(50, 150, 300, 500, 800)) {
-                delay(wait)
-                if (isInputViewShown) break
-                requestShowSelf(0)
-            }
-            app.openKeyboardUntil = 0
-        }
-    }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
@@ -130,6 +117,12 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
 
     override fun onBackspace() {
         spaceIsOurs = false
+        // a word that was drawn goes as one
+        justDrawn()?.let {
+            drawn = null
+            currentInputConnection?.deleteSurroundingText(it.written.length, 0)
+            return
+        }
         sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
     }
 
@@ -140,6 +133,9 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
 
     override fun onText(text: String) {
         val input = currentInputConnection ?: return
+        // the next word begins
+        if (justDrawn() != null && text[0].isLetter()) input.commitText(" ", 1)
+        drawn = null
         if (spaceIsOurs && text in CLOSING && input.getTextBeforeCursor(1, 0)?.toString() == " ") {
             input.beginBatchEdit()
             input.deleteSurroundingText(1, 0)
@@ -154,6 +150,13 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
     override fun onSpace() {
         val input = currentInputConnection ?: return
         val now = SystemClock.uptimeMillis()
+        drawn = null
+        if (spaceIsOurs && input.getTextBeforeCursor(1, 0)?.toString() == " ") {
+            // the suggestion has already added it
+            spaceIsOurs = false
+            lastSpace = now
+            return
+        }
         val twice = now - lastSpace < 600 && !spaceIsOurs && view?.isProse() == true
         lastSpace = if (twice) 0 else now
         spaceIsOurs = false
@@ -181,7 +184,8 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
 
     override fun onSuggestion(word: String) {
         val input = currentInputConnection ?: return
-        val typed = Words.last(input.getTextBeforeCursor(WORD, 0)?.toString().orEmpty())
+        val typed = justDrawn()?.word ?: Words.last(input.getTextBeforeCursor(WORD, 0)?.toString().orEmpty())
+        drawn = null
         input.beginBatchEdit()
         input.deleteSurroundingText(typed.length, 0)
         input.commitText("$word ", 1)
@@ -189,12 +193,33 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
         spaceIsOurs = true
     }
 
+    override fun onGlide(line: List<Glide.Point>, capital: (String) -> String) {
+        val input = currentInputConnection ?: return
+        var found = glide?.find(line, app.settings.now.dictionary.map { it.word })?.map(capital)?.distinct().orEmpty()
+        if (found.isEmpty()) return
+        val before = input.getTextBeforeCursor(1, 0)?.lastOrNull()
+        val gap = if (before == null || before.isWhitespace() || before in OPENING) "" else " "
+        if (gap.isNotEmpty()) {
+            input.commitText(gap, 1)
+            // only behind the space can the field tell that a new sentence starts
+            if (input.getCursorCapsMode(currentInputEditorInfo?.inputType ?: 0) != 0) found = found.map { w -> w.replaceFirstChar { it.titlecase() } }.distinct()
+        }
+        drawn = Drawn(found[0], gap + found[0], found.drop(1))
+        spaceIsOurs = false
+        input.commitText(found[0], 1)
+    }
+
+    /** The drawn word, if the cursor is still right behind it. */
+    private fun justDrawn() = drawn?.takeIf { currentInputConnection?.getTextBeforeCursor(it.written.length, 0)?.toString() == it.written }
+
     override fun onLayout(layout: Layout) {
         loading?.cancel()
         words = null
+        glide = null
         loading = scope.launch {
             words = withContext(Dispatchers.Default) { app.words(layout.language) }
             look()
+            if (app.settings.now.glide) glide = withContext(Dispatchers.Default) { app.glide(layout) }
         }
     }
 
@@ -204,6 +229,7 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
         val input = currentInputConnection ?: return
         v.setCapital(!v.isPassword && input.getCursorCapsMode(currentInputEditorInfo?.inputType ?: 0) != 0)
         suggesting?.cancel()
+        justDrawn()?.let { return v.showWords(if (v.wantsWords()) it.others else emptyList()) }
         val list = words
         val typed = if (list != null && v.wantsWords() && input.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() != true) Words.last(input.getTextBeforeCursor(WORD, 0)?.toString().orEmpty()) else ""
         if (list == null || typed.isEmpty()) return v.showWords(emptyList())
@@ -265,7 +291,11 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
 
     private fun beforeCursor(): String? = currentInputConnection?.getTextBeforeCursor(LOOK_BACK, 0)?.toString()
 
+    private class Drawn(val word: String, val written: String, val others: List<String>)
+
     private companion object {
+        /** No space belongs behind these. */
+        const val OPENING = "([{\"'“‘«¿¡/@#_-"
         /** Longer words are not looked up. */
         const val WORD = 48
         /** These belong right behind a word. */

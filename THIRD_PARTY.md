@@ -13,6 +13,9 @@ Local Boli itself is under the [GPL, version 3](LICENSE). These parts keep their
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | Addresses and model names. Shortened too | [OFL 1.1](licenses/JetBrainsMono-OFL.txt) |
 | [wordfreq](https://github.com/rspeer/wordfreq) by Robyn Speer | The words the keyboard suggests: its most frequent words, filtered and given capitals with the help of [LibreOffice's dictionaries](https://github.com/LibreOffice/dictionaries), without the words on [LDNOOBW's lists](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) | The lists in `app/src/main/assets/words` are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
+How glide typing weighs a line was chosen with swipes from [swipe.futo.org](https://huggingface.co/datasets/futo-org/swipe.futo.org)
+(MIT), which many people gave. Neither the swipes nor FUTO's models are in the app.
+
 Models are downloaded by the app and have licenses of their own. The app shows the license before each download from
 Handy's catalog; "own license" means the model's page has the terms. TinyASR's models were trained mainly on
 [YODAS v3](https://huggingface.co/datasets/espnet/yodas3) (CC BY 3.0).
