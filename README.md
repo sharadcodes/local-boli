@@ -11,9 +11,9 @@
 
 <a href="https://github.com/sharadcodes/local-boli/releases/latest/download/local-boli-arm64.apk"><img src="docs/images/button-download.svg" alt="Download for Android"></a>
 
-[Features](#what-it-does) · [Install](#install) · [Keyboard](#the-boli-keyboard) · [AI](#writing-with-ai) · [Models](#choose-your-model) · [Privacy](#privacy) · [All releases](https://github.com/sharadcodes/local-boli/releases)
+[Demo](https://youtu.be/Wg8bLGO3PnY) · [Features](#what-it-does) · [Install](#install) · [Keyboard](#the-boli-keyboard) · [AI](#writing-with-ai) · [Models](#choose-your-model) · [Privacy](#privacy) · [All releases](https://github.com/sharadcodes/local-boli/releases)
 
-<img src="docs/images/hero.png" alt="Say it. It’s written. Two phones: one with the floating button listening next to a keyboard, one with the Boli keyboard" width="100%">
+<a href="https://youtu.be/Wg8bLGO3PnY"><img src="docs/images/hero.png" alt="Watch the demo on YouTube. Say it. It’s written. Two phones: one with the floating button listening next to a keyboard, one with the Boli keyboard" width="100%"></a>
 
 </div>
 
