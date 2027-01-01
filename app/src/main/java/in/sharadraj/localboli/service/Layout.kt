@@ -18,15 +18,21 @@ class Layout(val language: String, private val rows: List<String>, private val s
     /** Scripts without capitals have a second set of letters behind shift instead. */
     val capitals get() = shifted == null
     val locale: Locale = Locale.forLanguageTag(language)
+    /** Writes Hindi, though its letters are Latin. */
+    val isHinglish get() = language == HINGLISH
 
-    /** [bottom]: what the keys next to the space bar need to know. */
-    fun keys(numberRow: Boolean, bottom: List<Key>): List<List<Key>> {
+    /** [bottom]: the row of the space bar. [money]: the sign of the country's money if signs are behind the letters, or null. */
+    fun keys(numberRow: Boolean, bottom: List<Key>, money: String? = null): List<List<Key>> {
         val letters = rows.mapIndexed { r, row ->
             val above = shifted?.get(r)?.split(' ')
             row.split(' ').mapIndexed { i, c ->
                 val digit = if (r == 0 && !numberRow && i < 10) listOf(DIGITS[i]) else emptyList()
-                val extra = (accents[c].orEmpty().split(' ') + if (capitals) LATIN[c].orEmpty().split(' ') else emptyList()).filter { it.isNotEmpty() && it != c }
-                Key(c, others = (digit + listOfNotNull(above?.get(i)) + extra).distinct(), shifted = above?.get(i))
+                val sign = if (money == null) emptyList() else listOfNotNull(SIGNS.getOrNull(r)?.getOrNull(i)?.let { if (it == "$") money else it })
+                val needed = accents[c].orEmpty().split(' ')
+                val extra = (needed + if (capitals) LATIN[c].orEmpty().split(' ') else emptyList()).filter { it.isNotEmpty() && it != c }
+                // letters that a language cannot do without come before signs
+                val more = if (capitals && c !in accents) sign + extra else extra + sign
+                Key(c, others = (digit + listOfNotNull(above?.get(i)) + more).distinct(), shifted = above?.get(i))
             }
         }
         val side = (letters[0].size - letters[2].size) / 2f
@@ -52,6 +58,9 @@ class Layout(val language: String, private val rows: List<String>, private val s
     }
 
     companion object {
+        const val HINGLISH = "hi-latn"
+        /** What is behind the letters of the second and the third row. */
+        private val SIGNS = listOf(emptyList(), "@ # $ _ & - + ( ) / =".split(' '), "* \" ' : ; ! ? ~ |".split(' '))
         private val DIGITS = "1 2 3 4 5 6 7 8 9 0".split(' ')
         private val FRACTIONS = mapOf("1" to listOf("½", "¼", "¹"), "2" to listOf("²", "⅔"), "3" to listOf("³", "¾"))
         private val LATIN = mapOf(
@@ -62,6 +71,7 @@ class Layout(val language: String, private val rows: List<String>, private val s
 
         private val all = listOf(
             Layout("en", QWERTY),
+            Layout(HINGLISH, QWERTY),
             Layout("es", listOf(QWERTY[0], "a s d f g h j k l ñ", QWERTY[2]), accents = mapOf("u" to "ú ü")),
             Layout("pt", QWERTY, accents = mapOf("a" to "ã á â à", "e" to "é ê", "o" to "õ ó ô")),
             Layout("fr", listOf("a z e r t y u i o p", "q s d f g h j k l m", "w x c v b n '"), accents = mapOf("a" to "à â æ", "e" to "é è ê ë", "i" to "î ï", "o" to "ô œ", "u" to "ù û ü")),
@@ -77,9 +87,9 @@ class Layout(val language: String, private val rows: List<String>, private val s
         )
 
         /** The layouts for [languages], in their order. There is always one with Latin letters, for addresses and passwords. */
-        fun of(languages: List<String>): List<Layout> {
+        fun of(languages: List<String>, hinglish: Boolean = false): List<Layout> {
             val own = languages.mapNotNull { l -> all.find { it.language == baseCode(l) } }.distinct()
-            return if (own.any { it.language != "hi" && it.language != "ru" }) own else own + all[0]
+            return (if (own.any { it.language != "hi" && it.language != "ru" }) own else own + all[0]) + if (hinglish) listOf(all[1]) else emptyList()
         }
 
         /** Two pages of signs, and what belongs around them. */

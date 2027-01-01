@@ -74,22 +74,29 @@ Everything beyond plain dictation is optional and can be switched off.
 <img src="docs/images/keyboard.png" alt="The Boli keyboard with its letters, and while it listens" width="640">
 
 The keyboard has layouts for English, Hindi (InScript), Spanish, Portuguese, French, German and Russian, numbers, signs
-and emoji, and suggests words without the internet.
+and emoji, and helps you type without the internet.
 
 - **Glide** from letter to letter to write a word in one line. Other words you may have meant appear above the keys.
 - **Slide on the space bar** to move the cursor. Hold it, and let go, to change to another keyboard.
-- **Hold a letter** for its accents.
-- **Tap the palette** above the keys for the height and the theme: Boli, the colors of your wallpaper (Android 12 and newer), black, ocean, forest, rose or violet.
+- **Slide left from the delete key** to mark whole words, and let go to delete them. Hold it to delete faster and faster. The arrow above the keys brings back what is gone.
+- **Hold a letter** for the sign in its corner, or its accents.
+- **Auto-correct** mends clear slips when you press space. Backspace right after it brings back what you typed. Above the keys you see the words that may come next.
+- **Hinglish**: type "kaise ho" and get "कैसे हो". Switch it on in the menu.
+- **Clipboard**: what you copied in the last hour, if you want it kept. Pin what you need for longer.
+- **Search emoji** in your language and in English.
 
-It has no automatic correction yet.
+The button at the top left opens the **keyboard menu** with all of this, and the look: seven themes (one in the colors of
+your wallpaper, on Android 12 and newer), the height, and keys with or without borders. Vibration and key sound have three
+strengths, in the app.
 
 <img src="docs/images/themes.png" alt="The Boli keyboard in six themes" width="640">
 
 ### Writing with AI
 
-Tap **✨** above the keys. Nothing in your text changes until you have seen the result and accepted it.
+Tap **✨** above the keys. If there is a text in the field, choose what to do with it. If the field is empty, type or say
+what AI should write. Nothing changes until you have seen the result and accepted it, and then you can still undo it.
 
-<img src="docs/images/ai.png" alt="The AI page of the Boli keyboard: choosing what to do, and the result" width="640">
+<img src="docs/images/ai.png" alt="The AI page of the Boli keyboard: choosing what to do with a text, and the result" width="640">
 
 Switch it on under **AI writing** in the app, and choose where it should run:
 
@@ -126,7 +133,7 @@ ordinary phones. For more accuracy, or other languages, pick one of these from t
 - The internet is used for downloading models, and for AI with an online service if you choose one. Then the text you use it on goes to that service, and to nobody else. With AI on the phone, nothing is sent.
 - Three times a day, the app reads [a small file](update.json) here on GitHub to see whether there is a new version. It sends no voice, no text and no user ID, but GitHub sees your IP address, as with any download. You can switch this off under App settings.
 - The accessibility service is how the button can appear over other apps and write into them. It looks at the field you are writing in, and leaves password fields alone. The Boli keyboard works without it.
-- What you type on the Boli keyboard goes into the field you are writing in. It is neither kept nor sent, unless you use ✨ with an online service, and the word suggestions are worked out on the phone. Only your recent emoji are remembered.
+- What you type on the Boli keyboard goes into the field you are writing in. It is neither kept nor sent, unless you use ✨ with an online service, and suggestions and corrections are worked out on the phone. Your recent emoji are remembered, and what you copy only if you switch that on: for an hour, or as long as it is pinned, and never what an app marks as a password.
 - History stays on the phone and can be switched off. API keys are stored encrypted.
 - No analytics, no ads, no account.
 

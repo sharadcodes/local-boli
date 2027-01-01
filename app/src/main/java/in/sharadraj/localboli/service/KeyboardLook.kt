@@ -29,7 +29,7 @@ fun KeyTheme.label() = when (this) {
 
 /** The theme and height of the keyboard, to be changed on the keyboard itself. */
 @SuppressLint("ViewConstructor")
-class KeyboardLook(context: Context, settings: SettingsStore, colours: KeyColours, face: Typeface, resize: () -> Unit, recolour: () -> Unit, close: () -> Unit) : LinearLayout(context) {
+class KeyboardLook(context: Context, settings: SettingsStore, colours: KeyColours, face: Typeface, resize: () -> Unit, recolour: () -> Unit) : LinearLayout(context) {
     private val density = resources.displayMetrics.density
     private fun dp(v: Number) = (v.toFloat() * density + 0.5f).toInt()
     private val text = context.localized()
@@ -90,12 +90,17 @@ class KeyboardLook(context: Context, settings: SettingsStore, colours: KeyColour
             bar to LayoutParams(0, LayoutParams.MATCH_PARENT, 1f),
             value to LayoutParams(dp(48), LayoutParams.MATCH_PARENT),
         ), LayoutParams(LayoutParams.MATCH_PARENT, dp(50)))
+        val borders = settings.now.keyBorders
         addView(row(
+            write(text.getString(R.string.key_borders), if (borders) colours.onAccent else colours.ink).apply {
+                background = plate(if (borders) colours.accent else colours.side)
+                isSelected = borders
+                setOnClickListener { settings.update { it.copy(keyBorders = !borders) }; recolour() }
+            } to LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(8) },
             write(text.getString(R.string.reset), colours.ink).apply {
                 background = plate(colours.side)
-                setOnClickListener { bar.progress = (100 - KEYBOARD_HEIGHTS.first) / STEP; settings.update { it.copy(keyboardTheme = KeyTheme.Boli) }; recolour() }
-            } to LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(8) },
-            write(text.getString(R.string.done), colours.onAccent).apply { background = plate(colours.accent); setOnClickListener { close() } } to LayoutParams(0, LayoutParams.MATCH_PARENT, 1f),
+                setOnClickListener { bar.progress = (100 - KEYBOARD_HEIGHTS.first) / STEP; settings.update { it.copy(keyboardTheme = KeyTheme.Boli, keyBorders = true) }; recolour() }
+            } to LayoutParams(0, LayoutParams.MATCH_PARENT, 1f),
         ), LayoutParams(LayoutParams.MATCH_PARENT, dp(44)))
     }
 

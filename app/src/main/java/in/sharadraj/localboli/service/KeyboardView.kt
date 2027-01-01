@@ -3,25 +3,34 @@ package `in`.sharadraj.localboli.service
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.icu.text.BreakIterator
 import android.os.Build
 import android.os.SystemClock
 import android.text.InputType
+import android.text.SpannableStringBuilder
 import android.text.TextUtils
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import `in`.sharadraj.localboli.R
+import `in`.sharadraj.localboli.app
+import `in`.sharadraj.localboli.data.Settings
 import `in`.sharadraj.localboli.data.SettingsStore
-import `in`.sharadraj.localboli.localized
 import `in`.sharadraj.localboli.text.Glide
+import `in`.sharadraj.localboli.text.Words
+import java.util.Currency
 import kotlin.math.abs
 
 /**
@@ -40,6 +49,17 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         fun onSuggestion(word: String)
         /** A word was drawn over the letters; [capital] gives it the capitals that shift asks for. */
         fun onGlide(line: List<Glide.Point>, capital: (String) -> String)
+        /** The finger on the delete key stays there; [on]: false when it lets go. */
+        fun onErase(on: Boolean)
+        fun onEraseWord()
+        /** Selects this many words before the cursor, to be deleted. */
+        fun onMark(words: Int)
+        fun onMarked(delete: Boolean)
+        fun onUndo()
+        /** Starts or stops remembering what is copied. */
+        fun onKeepClips()
+        /** Opens the app where the keyboard is set up. */
+        fun onSettings()
         /** To the keyboard before this one. */
         fun onOtherKeyboard()
         fun onKeyboardList()
@@ -47,7 +67,9 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         fun onLayout(layout: Layout)
     }
 
-    private enum class Page { Letters, Signs, MoreSigns, Numbers, Emoji, Look, Ai }
+    private enum class Page(val title: Int = 0) { Letters, Signs, MoreSigns, Numbers, Emoji, Look(R.string.key_look), Ai(R.string.ai_rewriting), Clips(R.string.clipboard), Menu(R.string.key_menu) }
+    /** Something that is typed for the keyboard itself and not into the field. [go]: null if every letter counts at once. */
+    private class Query(val title: String, val info: String, val hint: String, val act: String, var text: String, val back: () -> Unit, val go: ((String) -> Unit)?)
     private enum class Shift { Off, Once, Lock }
 
     private val density = resources.displayMetrics.density
@@ -56,22 +78,29 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
 
     private val typing = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
     private val bar = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-    private val other = ImageView(context).apply { setImageResource(R.drawable.ic_keyboard); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(10), dp(10), dp(10), dp(10)) }
-    private val ai = ImageView(context).apply { setImageResource(R.drawable.ic_ai); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(9), dp(9), dp(9), dp(9)) }
-    private val adjust = ImageView(context).apply { setImageResource(R.drawable.ic_palette); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(10), dp(10), dp(10), dp(10)) }
+    private val menu = tool(R.drawable.ic_menu, 11) { go(if (page == Page.Menu) Page.Letters else Page.Menu) }
+    private val ai = tool(R.drawable.ic_ai, 9) { go(Page.Ai) }
+    private val clipboard = tool(R.drawable.ic_clipboard, 10) { go(Page.Clips) }
+    private val undo = tool(R.drawable.ic_undo, 9) { listener.onUndo() }
     private val words = List(SUGGESTIONS) { word() }
     private val style = TextView(context).apply { textSize = 13f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER; setPadding(dp(14), 0, dp(14), 0) }
     private val middle = FrameLayout(context)
     private val wordRow = LinearLayout(context)
     private val microphone = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
     private val below = FrameLayout(context).apply { clipChildren = false }
-    private val keys = KeysView(context, this)
+    private val feel = Feel(context, settings)
+    private val keys = KeysView(context, feel, this)
+    /** Takes the place of the bar on pages that are not for typing: the way back, a title, and a few words more. */
+    private val head = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; visibility = GONE }
+    private val asking = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; visibility = GONE }
+    private val found = LinearLayout(context)
+    private val foundRow = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(found); visibility = GONE }
     private val preview = TextView(context).apply { textSize = 26f; gravity = Gravity.CENTER; visibility = GONE }
     private val choices = LinearLayout(context).apply { visibility = GONE }
     val voice = KeyboardPanel(context, settings, listener)
 
-    private var layouts = Layout.of(settings.now.languages)
-    var layout = layouts[0]
+    private var layouts = emptyList<Layout>()
+    var layout = Layout.of(settings.now.languages)[0]
         private set
     private var page = Page.Letters
     private var shift = Shift.Off
@@ -81,6 +110,9 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     private var colours = KeyColours.of(settings.now, context)
     private var type = 0
     private var options = 0
+    private lateinit var parts: Parts
+    private var query: Query? = null
+    private var emojiNames: Pair<String, EmojiNames>? = null
     private var others = emptyList<String>()
     private var choice = 0
 
@@ -88,15 +120,13 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
 
     init {
         clipChildren = false
-        bar.addView(other, LinearLayout.LayoutParams(dp(40), dp(40)))
-        bar.addView(ai, LinearLayout.LayoutParams(dp(40), dp(40)))
-        bar.addView(adjust, LinearLayout.LayoutParams(dp(40), dp(40)))
+        for (t in listOf(menu, ai, clipboard, undo)) bar.addView(t, LinearLayout.LayoutParams(dp(40), dp(40)))
         for (w in words) wordRow.addView(w, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         middle.addView(wordRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         middle.addView(style, LayoutParams(LayoutParams.WRAP_CONTENT, dp(32), Gravity.CENTER))
         bar.addView(middle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         bar.addView(microphone, LinearLayout.LayoutParams(dp(56), dp(38)).apply { marginEnd = dp(3) })
-        typing.addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(BAR)))
+        for (v in listOf(head, foundRow, asking, bar)) typing.addView(v, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(BAR)))
         typing.addView(below, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         addView(typing, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(voice, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -105,9 +135,6 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         voice.visibility = GONE
         voice.onRender = ::showVoice
 
-        other.setOnClickListener { tick(it); listener.onOtherKeyboard() }
-        ai.setOnClickListener { tick(it); go(if (page == Page.Ai) Page.Letters else Page.Ai) }
-        adjust.setOnClickListener { tick(it); go(if (page == Page.Look) Page.Letters else Page.Look) }
         style.setOnClickListener { tick(it); listener.onStyle() }
         microphone.setOnTouchListener(voice.tapOrHold())
         microphone.setOnClickListener { listener.onTap() }
@@ -118,6 +145,13 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
             setPadding(0, 0, 0, row)
             insets
         }
+    }
+
+    private fun tool(icon: Int, pad: Int, act: () -> Unit) = ImageView(context).apply {
+        setImageResource(icon)
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        setPadding(dp(pad), dp(pad), dp(pad), dp(pad))
+        setOnClickListener { tick(it); act() }
     }
 
     private fun word() = TextView(context).apply {
@@ -133,11 +167,11 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     /** Another field, or the same one again. */
     fun start(info: EditorInfo?, restarting: Boolean) {
         // some apps begin anew with every change, which must not end what the AI is doing
-        if (restarting && page == Page.Ai && info?.inputType == type) return
+        if (restarting && (page == Page.Ai || query != null) && info?.inputType == type) return
         type = info?.inputType ?: 0
         options = info?.imeOptions ?: 0
-        layouts = Layout.of(settings.now.languages).let { all -> if (latinOnly()) all.filter { it.capitals && it.language != "ru" } else all }
-        layout = layouts.find { it.language == settings.now.keyboardLanguage } ?: layouts[0]
+        query = null
+        chooseLayout()
         page = when (type and InputType.TYPE_MASK_CLASS) {
             InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_DATETIME -> Page.Numbers
             else -> Page.Letters
@@ -148,12 +182,17 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         listener.onLayout(layout)
     }
 
+    private fun chooseLayout() {
+        layouts = Layout.of(settings.now.languages, settings.now.writesHinglish).let { all -> if (latinOnly()) all.filter { it.capitals && it.language != "ru" && !it.isHinglish } else all }
+        layout = layouts.find { it.language == settings.now.keyboardLanguage } ?: layouts[0]
+    }
+
     private fun variation() = if (type and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT) type and InputType.TYPE_MASK_VARIATION else 0
     private fun isAddress() = variation() in setOf(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_URI)
     private fun latinOnly() = isPassword || (isAddress() && variation() != InputType.TYPE_TEXT_VARIATION_URI)
 
     /** Suggestions make no sense, or are not wanted, in some fields. */
-    fun wantsWords() = settings.now.suggestions && type and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT && !isPassword && !isAddress() &&
+    fun wantsWords() = type and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT && !isPassword && !isAddress() &&
         type and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS == 0
 
     /** Ordinary sentences, where two spaces are a full stop. */
@@ -161,17 +200,23 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
 
     fun textChanged() { (below.getChildAt(0) as? KeyboardAi)?.textChanged() }
 
-    fun closeAi() { if (page == Page.Ai) go(Page.Letters) }
+    /** Back to typing into the field. */
+    fun closeAi() {
+        if (query == null && page !in PANELS) return
+        query = null
+        go(Page.Letters)
+    }
 
     fun applySettings() {
         colours = KeyColours.of(settings.now, context)
         setBackgroundColor(colours.ground)
-        other.setColorFilter(colours.ink)
-        adjust.setColorFilter(colours.ink)
-        ai.setColorFilter(colours.ink)
+        parts = Parts(context, colours, face)
+        for (t in listOf(menu, ai, clipboard, undo)) t.setColorFilter(colours.ink)
         ai.contentDescription = say(R.string.ai_rewriting)
         ai.visibility = if (isProse()) VISIBLE else GONE
-        adjust.contentDescription = say(R.string.key_look)
+        menu.contentDescription = say(R.string.key_menu)
+        clipboard.contentDescription = say(R.string.clipboard)
+        undo.contentDescription = say(R.string.undo)
         for (w in words) w.setTextColor(colours.ink)
         style.setTextColor(colours.ink)
         style.background = round((colours.ink and 0xFFFFFF) or 0x1F000000, 16)
@@ -185,7 +230,6 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         microphone.contentDescription = say(R.string.dictate)
         // Nothing may be dictated into a password, and there is no point in offering it.
         microphone.visibility = if (isPassword) INVISIBLE else VISIBLE
-        other.contentDescription = say(R.string.other_keyboard)
         voice.applySettings()
         showWords(emptyList())
         render()
@@ -196,15 +240,21 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     fun setStyle(name: String?) {
         voice.setStyle(name)
         style.text = name
-        showWords(words.map { it.text.toString() }.filter { it.isNotEmpty() })
+        showWords(words.map { it.text.toString() }.filter { it.isNotEmpty() }, strong, undo.visibility == VISIBLE)
     }
 
-    fun showWords(list: List<String>) {
+    private var strong = -1
+
+    /** [strong]: which of them a space will write. [undoable]: something was deleted or replaced just now. */
+    fun showWords(list: List<String>, strong: Int = -1, undoable: Boolean = false) {
+        this.strong = strong
         words.forEachIndexed { i, v ->
             v.text = list.getOrNull(i).orEmpty()
             v.visibility = if (i < list.size) VISIBLE else GONE
+            v.background = if (i == strong) round((colours.ink and 0xFFFFFF) or 0x1F000000, 16) else null
         }
-        adjust.visibility = if (list.isEmpty()) VISIBLE else GONE
+        clipboard.visibility = if (list.isEmpty()) VISIBLE else GONE
+        undo.visibility = if (undoable) VISIBLE else GONE
         style.visibility = if (list.isEmpty() && style.text.isNotEmpty() && !isPassword) VISIBLE else GONE
     }
 
@@ -219,7 +269,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
 
     /** The field wants a capital here, or not. */
     fun setCapital(on: Boolean) {
-        if (byHand || shift == Shift.Lock || !layout.capitals) return
+        if (byHand || shift == Shift.Lock || !layout.capitals || layout.isHinglish || query != null) return
         setShift(if (on) Shift.Once else Shift.Off)
     }
 
@@ -233,37 +283,153 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
 
     private fun render() {
         below.removeAllViews()
-        val rows = when (page) {
-            Page.Letters, Page.Emoji, Page.Look, Page.Ai -> layout.keys(settings.now.numberRow, bottom(Key("?123", Act.Symbols, 1.5f)))
-            Page.Signs -> Layout.signs(false, bottom(Key(ABC, Act.Letters, 1.5f)))
-            Page.MoreSigns -> Layout.signs(true, bottom(Key(ABC, Act.Letters, 1.5f)))
-            Page.Numbers -> Layout.numbers()
-        }
+        frame()
         // Every page is as tall as the letters, so that nothing jumps.
         val total = total()
         val size = LayoutParams(LayoutParams.MATCH_PARENT, total).apply { leftMargin = dp(3); rightMargin = dp(3); bottomMargin = dp(4) }
-        if (page == Page.Look) {
-            keys.stop()
-            return below.addView(KeyboardLook(context, settings, colours, face, ::resize, ::applySettings) { go(Page.Letters) }, size.apply { height = maxOf(total, dp(LOOK)) })
-        }
-        if (page == Page.Ai) {
-            keys.stop()
-            val host = object : KeyboardAi.Host by listener.writing { override fun closeAi() = go(Page.Letters) }
-            return below.addView(KeyboardAi(context, colours, face, host), size.apply { height = maxOf(total, dp(if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) LOOK else AI)) })
-        }
-        if (page == Page.Emoji) {
-            keys.stop()
-            return below.addView(EmojiView(context, settings.now.recentEmoji, colours.ink, ::emojiBottom) { e ->
-                tick(below)
-                settings.update { it.copy(recentEmoji = (listOf(e) + (it.recentEmoji - e)).take(RECENT)) }
-                listener.onText(e)
-            }, size)
+        fun tall(at: Int) = size.apply { height = maxOf(total, dp(at)) }
+        if (page in PANELS || page == Page.Emoji) keys.stop()
+        val rows = when (page) {
+            Page.Letters -> layout.keys(settings.now.numberRow, bottom(Key("?123", Act.Symbols, 1.5f)), if (settings.now.holdSigns) money else null)
+            Page.Signs -> Layout.signs(false, bottom(Key(ABC, Act.Letters, 1.5f)))
+            Page.MoreSigns -> Layout.signs(true, bottom(Key(ABC, Act.Letters, 1.5f)))
+            Page.Numbers -> Layout.numbers()
+            Page.Look -> return below.addView(KeyboardLook(context, settings, colours, face, ::resize, ::applySettings), tall(LOOK))
+            Page.Menu -> return below.addView(menuPage(), tall(LOOK))
+            Page.Clips -> return below.addView(ClipsView(context, parts, { settings.update { it.copy(keepClips = true) }; listener.onKeepClips() }) { listener.onText(it); go(Page.Letters) }, tall(LOOK))
+            Page.Ai -> {
+                val page = aiPage()
+                below.addView(page, tall(if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) LOOK else AI))
+                return page.begin()
+            }
+            Page.Emoji -> return below.addView(EmojiView(context, settings.now.recentEmoji, colours.ink, parts.icon(R.drawable.ic_search, say(R.string.emoji_search), 9, ::searchEmoji), ::emojiBottom, ::writeEmoji), size)
         }
         keys.show(rows.map { row -> row.map { KeyView(context, it, colours, face) } }, colours.accent)
-        keys.glides = page == Page.Letters && settings.now.glide && type and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT && !isPassword && !isAddress()
+        keys.glides = page == Page.Letters && query == null && settings.now.glide && type and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT && !isPassword && !isAddress()
         below.addView(keys, size)
         label()
     }
+
+    private fun writeEmoji(e: String) {
+        tick(below)
+        settings.update { it.copy(recentEmoji = (listOf(e) + (it.recentEmoji - e)).take(RECENT)) }
+        listener.onText(e)
+    }
+
+    /** What stands above the page: the bar, or a title, or what is being typed for the keyboard itself. */
+    private fun frame() {
+        val q = query
+        bar.visibility = if (q == null && page !in PANELS) VISIBLE else GONE
+        asking.visibility = if (q != null) VISIBLE else GONE
+        foundRow.visibility = if (q != null && q.go == null) VISIBLE else GONE
+        head.visibility = if (page in PANELS || q?.go != null) VISIBLE else GONE
+        if (q?.go != null) title(q.title, q.info, q.back) else if (page in PANELS) title(say(page.title), "") { go(Page.Letters) }
+        if (q != null) showQuery(q)
+    }
+
+    private fun title(title: String, info: String, back: () -> Unit) {
+        head.removeAllViews()
+        head.addView(parts.icon(R.drawable.ic_back, say(R.string.back), 11) { tick(head); back() }, LinearLayout.LayoutParams(dp(44), dp(44)))
+        head.addView(parts.text(title, 16f).apply { maxLines = 1; isAccessibilityHeading = true }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        if (info.isNotEmpty()) head.addView(parts.text(info, 12f, faint = true).apply { maxLines = 1; maxWidth = dp(170) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8); marginEnd = dp(12) })
+    }
+
+    private fun aiPage(): KeyboardAi = KeyboardAi(context, parts, listener.writing).also {
+        it.frame = object : KeyboardAi.Frame {
+            override fun title(title: String, info: String, back: () -> Unit) = this@KeyboardView.title(title, info, back)
+            override fun close() = closeAi()
+            override fun ask(title: String, hint: String, act: String, start: String, done: (KeyboardAi, String) -> Unit) {
+                val info = context.app.ai.server?.let { s -> parts.say(R.string.ai_goes_to, s) } ?: say(R.string.ai_stays)
+                query = Query(title, info, hint, act, start, back = {
+                    query = null
+                    go(if (listener.writing.written().text.isBlank()) Page.Letters else Page.Ai)
+                }) { wish ->
+                    query = null
+                    page = Page.Ai
+                    below.removeAllViews()
+                    frame()
+                    val next = aiPage()
+                    below.addView(next, LayoutParams(LayoutParams.MATCH_PARENT, maxOf(total(), dp(if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) LOOK else AI))).apply { leftMargin = dp(3); rightMargin = dp(3); bottomMargin = dp(4) })
+                    done(next, wish)
+                }
+                go(Page.Letters)
+            }
+        }
+    }
+
+    private fun searchEmoji() {
+        query = Query("", "", say(R.string.emoji_search), "", "", back = { query = null; go(Page.Emoji) }, go = null)
+        go(Page.Letters)
+    }
+
+    private fun showQuery(q: Query, fading: Int = 0) {
+        asking.removeAllViews()
+        if (q.go == null) asking.addView(parts.icon(R.drawable.ic_back, say(R.string.back), 11) { q.back() }, LinearLayout.LayoutParams(dp(44), dp(44)))
+        val field = parts.text("", 15f).apply {
+            maxLines = 6
+            minHeight = dp(40)
+            gravity = Gravity.CENTER_VERTICAL
+            ellipsize = null
+            setPadding(dp(12), dp(5), dp(12), dp(5))
+            text = if (q.text.isEmpty()) q.hint else SpannableStringBuilder(q.text).append("▏").apply {
+                setSpan(ForegroundColorSpan(colours.accent), length - 1, length, 0)
+                if (fading > 0) setSpan(BackgroundColorSpan(colours.pressed), q.text.length - fading, q.text.length, 0)
+            }
+            if (q.text.isEmpty()) alpha = 0.6f
+            contentDescription = q.text.ifEmpty { q.hint }
+        }
+        val scroll = ScrollView(context).apply { addView(field); isFillViewport = true; background = round(colours.plate, 12); isVerticalScrollBarEnabled = false; post { fullScroll(View.FOCUS_DOWN) } }
+        asking.addView(scroll, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginStart = dp(if (q.go == null) 0 else 8); marginEnd = dp(4) })
+        q.go?.let { go ->
+            asking.addView(parts.icon(R.drawable.ic_mic, say(R.string.dictate), 9) { listener.writing.listen { heard -> if (query === q) { q.text = "${q.text.trim()} $heard".trim(); showQuery(q) } } }, LinearLayout.LayoutParams(dp(42), dp(40)))
+            asking.addView(parts.button(q.act, strong = true) { if (q.text.isNotBlank()) go(q.text.trim()) }.apply { alpha = if (q.text.isBlank()) 0.5f else 1f; setPadding(dp(14), 0, dp(14), 0); maxLines = 1 }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(40)).apply { marginStart = dp(2); marginEnd = dp(6) })
+        }
+        if (q.go == null) showFound(q.text)
+    }
+
+    private fun showFound(text: String) {
+        val language = layout.language.substringBefore('-')
+        val names = emojiNames?.takeIf { it.first == language }?.second ?: EmojiNames(context, language).also { emojiNames = language to it }
+        found.removeAllViews()
+        val list = if (text.isBlank()) settings.now.recentEmoji.ifEmpty { Emoji.groups[0].second }.take(RECENT) else names.find(text)
+        if (list.isEmpty()) found.addView(parts.text(say(R.string.emoji_none), 14f, faint = true).apply { gravity = Gravity.CENTER; setPadding(dp(16), 0, dp(16), 0) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(BAR)))
+        for (e in list) found.addView(TextView(context).apply { this.text = e; textSize = 26f; gravity = Gravity.CENTER; setTextColor(colours.ink); setOnClickListener { writeEmoji(e) } }, LinearLayout.LayoutParams(dp(46), dp(BAR)))
+        foundRow.scrollTo(0, 0)
+    }
+
+    /** Changes what is typed for the keyboard, if anything is. */
+    private fun ask(change: (String) -> String): Boolean {
+        val q = query ?: return false
+        q.text = change(q.text).trimStart()
+        showQuery(q)
+        return true
+    }
+
+    private fun menuPage(): View {
+        val s = settings.now
+        fun set(change: (Settings) -> Settings) { settings.update(change); chooseLayout(); listener.onLayout(layout); render() }
+        val tiles = listOfNotNull(
+            if (isProse()) parts.tile(R.drawable.ic_ai, say(R.string.ai_rewriting)) { go(Page.Ai) } else null,
+            parts.tile(R.drawable.ic_clipboard, say(R.string.clipboard)) { go(Page.Clips) },
+            if (isPassword) null else parts.tile(R.drawable.ic_search, say(R.string.emoji_search), act = ::searchEmoji),
+            parts.tile(R.drawable.ic_palette, say(R.string.key_look)) { go(Page.Look) },
+            parts.tile("ab✓", say(R.string.auto_correct), s.autoCorrect) { set { it.copy(autoCorrect = !s.autoCorrect) } },
+            parts.tile("अa", say(R.string.hinglish), s.writesHinglish) {
+                // whoever turns it on wants to use it now
+                set { it.copy(hinglish = !s.writesHinglish, keyboardLanguage = if (s.writesHinglish) "" else Layout.HINGLISH) }
+                if (layout.isHinglish) go(Page.Letters)
+            },
+            parts.tile(R.drawable.ic_settings, say(R.string.key_settings)) { listener.onSettings() },
+            parts.tile(R.drawable.ic_keyboard, say(R.string.other_keyboard)) { listener.onOtherKeyboard() },
+        )
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(5), 0, dp(5), 0)
+            for (row in tiles.chunked(4)) addView(parts.row(row, 4), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { bottomMargin = dp(6) })
+        }
+    }
+
+    private val money by lazy { (Resources.getSystem().configuration.locales[0]).let { l -> runCatching { Currency.getInstance(l).getSymbol(l) }.getOrNull()?.takeIf { it.length == 1 } ?: "$" } }
 
     private fun total(): Int {
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -323,11 +489,11 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     private fun face(v: KeyView) {
         val key = v.key
         v.label = when {
-            key.act == Act.Space -> if (page == Page.Letters && layouts.size > 1) layout.locale.getDisplayLanguage(layout.locale).replaceFirstChar { it.titlecase(layout.locale) }.let { "‹  $it  ›" } else if (page == Page.Letters) "‹     ›" else ""
+            key.act == Act.Space -> if (page == Page.Letters && layouts.size > 1) (if (layout.isHinglish) "Hinglish" else layout.locale.getDisplayLanguage(layout.locale)).replaceFirstChar { it.titlecase(layout.locale) }.let { "‹  $it  ›" } else if (page == Page.Letters) "‹     ›" else ""
             key.act == Act.Letters -> if (layout.language == "hi") "कखग" else if (layout.language == "ru") "АБВ" else ABC
             else -> drawn(written(key))
         }
-        v.hint = if (page == Page.Letters && key.act == Act.Text && layout.capitals) key.others.firstOrNull()?.takeIf { it.length == 1 && it[0].isDigit() }.orEmpty() else ""
+        v.hint = if (page == Page.Letters && key.text.firstOrNull()?.isLetter() == true && layout.capitals) key.others.firstOrNull()?.takeIf { it.length == 1 && !it[0].isLetter() }.orEmpty() else ""
         val icon = when (key.act) {
             Act.Shift -> if (shift == Shift.Lock) R.drawable.ic_shift_lock else R.drawable.ic_shift
             Act.Delete -> R.drawable.ic_backspace
@@ -347,12 +513,12 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
             Act.Language -> say(R.string.key_language)
             Act.Emoji -> say(R.string.key_emoji)
             Act.Space -> say(R.string.key_space)
-            Act.Enter -> say(R.string.enter_key)
+            Act.Enter -> query?.act?.ifEmpty { null } ?: say(R.string.enter_key)
             Act.Text -> written(key)
         }
     }
 
-    private fun enterIcon(): Int = if (options and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) R.drawable.ic_enter else when (options and EditorInfo.IME_MASK_ACTION) {
+    private fun enterIcon(): Int = if (query != null) R.drawable.ic_check else if (options and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) R.drawable.ic_enter else when (options and EditorInfo.IME_MASK_ACTION) {
         EditorInfo.IME_ACTION_SEARCH, EditorInfo.IME_ACTION_GO -> R.drawable.ic_search
         EditorInfo.IME_ACTION_SEND -> R.drawable.ic_send
         EditorInfo.IME_ACTION_DONE -> R.drawable.ic_check
@@ -365,9 +531,9 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     override fun onKey(key: Key, view: KeyView) {
         when (key.act) {
             Act.Text -> write(written(key))
-            Act.Space -> { listener.onSpace(); if (page == Page.Signs || page == Page.MoreSigns) go(Page.Letters) }
-            Act.Delete -> listener.onBackspace()
-            Act.Enter -> listener.onEnter()
+            Act.Space -> { if (!ask { "$it " }) listener.onSpace(); if (page == Page.Signs || page == Page.MoreSigns) go(Page.Letters) }
+            Act.Delete -> if (!ask { t -> if (t.isEmpty()) t else t.dropLast(t.length - BreakIterator.getCharacterInstance().apply { setText(t) }.preceding(t.length)) }) listener.onBackspace()
+            Act.Enter -> query.let { q -> if (q == null) listener.onEnter() else if (q.go == null) found.getChildAt(0)?.performClick() else if (q.text.isNotBlank()) q.go.invoke(q.text.trim()) }
             Act.Shift -> {
                 val now = SystemClock.uptimeMillis()
                 val twice = now - lastShift < 350
@@ -395,7 +561,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         byHand = false
         lastShift = -1000L
         if (shift == Shift.Once) setShift(Shift.Off)
-        listener.onText(text)
+        if (!ask { it + text }) listener.onText(text)
     }
 
     private fun go(p: Page) {
@@ -404,7 +570,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     }
 
     override fun onPress(view: KeyView?) {
-        if (view != null) tick(view)
+        if (view != null) { tick(view); feel.sound(view.key.act) }
         if (view == null || view.key.act != Act.Text || page == Page.Numbers || isPassword) { preview.visibility = GONE; return }
         preview.text = view.label
         put(preview, view, preview.layoutParams.width)
@@ -421,7 +587,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
 
     override fun onHold(view: KeyView): Boolean {
         if (view.key.act == Act.Space) {
-            tick(view, HapticFeedbackConstants.LONG_PRESS)
+            tick(view, long = true)
             listener.onKeyboardList()
             return true
         }
@@ -440,7 +606,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         // opens to the right, or as far to the left as it needs to
         choices.x = minOf(choices.x, (width - others.size * dp(CHOICE)).toFloat()).coerceAtLeast(0f)
         choose(nearest(keys.x + below.x + view.x + view.width / 2f))
-        tick(view, HapticFeedbackConstants.LONG_PRESS)
+        tick(view, long = true)
         return true
     }
 
@@ -465,8 +631,26 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     }
 
     override fun onSlide(steps: Int) {
+        if (query != null) return
         tick(keys)
         listener.onMove(steps)
+    }
+
+    override fun onErase(on: Boolean) { if (query == null) listener.onErase(on) }
+    override fun onEraseWord() { if (!ask { it.take(Words.back(it, 1)) }) listener.onEraseWord() }
+
+    override fun onMark(words: Int) {
+        tick(keys)
+        val q = query ?: return listener.onMark(words)
+        marked = words
+        showQuery(q, q.text.length - Words.back(q.text, words))
+    }
+
+    private var marked = 0
+    override fun onMarked(delete: Boolean) {
+        if (query == null) return listener.onMarked(delete)
+        ask { if (delete) it.take(Words.back(it, marked)) else it }
+        marked = 0
     }
 
     override fun onGlide(line: List<Glide.Point>) {
@@ -483,20 +667,20 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         }
     }
 
-    private fun say(id: Int) = context.localized().getString(id)
+    private fun say(id: Int) = parts.say(id)
 
-    private fun tick(v: View, kind: Int = HapticFeedbackConstants.KEYBOARD_TAP) {
-        if (settings.now.haptics) v.performHapticFeedback(kind)
-    }
+    private fun tick(v: View, long: Boolean = false) = feel.tick(v, long)
 
     private companion object {
         const val BAR = 46
         const val CHOICE = 44
-        /** The AI page has two parts below each other. */
-        const val AI = 246
+        /** The AI page has the text, what to do with it, and two buttons below each other. */
+        const val AI = 250
         const val LOOK = 148
         const val SUGGESTIONS = 3
         const val RECENT = 40
         const val ABC = "ABC"
+        /** Pages with a title, and a way back to typing. */
+        val PANELS = setOf(Page.Look, Page.Ai, Page.Clips, Page.Menu)
     }
 }

@@ -18,6 +18,10 @@ class KeyColours(
     @param:ColorInt val accent: Int,
     @param:ColorInt val onAccent: Int,
 ) {
+    /** Whether letters have a plate at all. */
+    var borders = true
+        private set
+
     companion object {
         /** Themes this phone has. The wallpaper's colours came with Android 12. */
         val themes = KeyTheme.entries.filter { it != KeyTheme.Phone || Build.VERSION.SDK_INT >= 31 }
@@ -25,12 +29,13 @@ class KeyColours(
         fun of(s: Settings, context: Context, theme: KeyTheme = s.keyboardTheme): KeyColours {
             val dark = isDark(s, context)
             val (fill, sign) = Look.of(s, context).strong(s.bubbleFill == BubbleFill.Colour)
-            return when (theme) {
+            val colours = when (theme) {
                 KeyTheme.Phone -> if (Build.VERSION.SDK_INT >= 31) phone(context, dark) else boli(dark, fill, sign)
                 KeyTheme.Black -> KeyColours(Color.BLACK, 0xFFF4F5F7.toInt(), 0xFF1C1C1E.toInt(), 0xFF101012.toInt(), 0xFF3A3A3E.toInt(), fill, sign)
                 KeyTheme.Boli -> boli(dark, fill, sign)
                 else -> tinted(theme.hue, dark)
             }
+            return colours.apply { borders = s.keyBorders }
         }
 
         private fun boli(dark: Boolean, fill: Int, sign: Int) =

@@ -23,11 +23,12 @@ needed again when `engine/` changes. The APKs are in `app/build/outputs/apk/debu
 | `engine/ai/` | llama.cpp behind five functions, for AI on the phone. A library of its own, loaded only when it is used |
 | `app/…/engine` | Microphone, models, downloads |
 | `app/…/service` | The floating button, the keyboard and its layouts, one dictation from start to end, writing into other apps |
-| `app/…/text` | Dictionary, snippets, fillers, line breaks, word suggestions. Plain functions with tests |
+| `app/…/text` | Dictionary, snippets, fillers, line breaks, suggestions, auto-correct, Hinglish. Plain functions with tests |
 | `app/…/ai` | AI on the phone and the OpenAI-compatible client behind one assistant, styles and prompts |
 | `app/…/ui` | Screens, in Compose |
 | `app/src/main/assets/catalog.json` | Models on offer, written by `scripts/update-catalog.py` |
 | `app/src/main/assets/words/` | The keyboard's words, commonest first, written by `scripts/make-words.py` |
+| `app/src/main/assets/known`, `next`, `emoji`, `words/hi-latn.txt` | More words that are right, what follows what, names of emoji, and Hindi in Latin letters, written by `scripts/make-predictions.py` |
 
 ## Testing
 

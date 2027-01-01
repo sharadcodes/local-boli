@@ -28,6 +28,9 @@ enum class Way { Button, Keyboard }
 /** The keyboard's colours. [Phone] are those of the wallpaper. [hue] is that of the ones with a colour of their own. */
 enum class KeyTheme(val hue: Float = 0f) { Boli, Phone, Black, Ocean(212f), Forest(145f), Rose(342f), Violet(265f) }
 
+/** How strongly keys vibrate, or how loud they are. */
+enum class Strength { Soft, Medium, Strong }
+
 enum class Appearance { System, Light, Dark }
 
 @Serializable
@@ -66,6 +69,18 @@ data class Settings(
     val suggestions: Boolean = true,
     /** Write words by sliding from letter to letter. */
     val glide: Boolean = true,
+    /** Mend slips when a word ends. */
+    val autoCorrect: Boolean = true,
+    /** Hindi in Latin letters, turned into Hindi. Null: for those who speak Hindi. */
+    val hinglish: Boolean? = null,
+    /** Signs behind the letters, for a finger that stays. */
+    val holdSigns: Boolean = true,
+    val keyBorders: Boolean = true,
+    /** Only while [haptics] are on. */
+    val keyVibration: Strength = Strength.Medium,
+    val keySound: Strength? = null,
+    /** Remember what was copied, for an hour. */
+    val keepClips: Boolean = false,
     val keyboardTheme: KeyTheme = KeyTheme.Boli,
     /** In percent of the usual height, within [KEYBOARD_HEIGHTS]. */
     val keyboardHeight: Int = 100,
@@ -78,7 +93,9 @@ data class Settings(
     val thanked: Boolean = false,
     val bubbleX: Float = 1f,
     val bubbleY: Float = 0.42f,
-)
+) {
+    val writesHinglish get() = hinglish ?: ("hi" in languages)
+}
 
 const val MARIGOLD = 0xFFFFB020.toInt()
 /** Follow the phone's own colours (Android 12 and later). */

@@ -43,9 +43,9 @@ object Emoji {
     }
 }
 
-/** [recent] is the first tab, if there is any. */
+/** [recent] is the first tab, if there is any. [search]: the button before the tabs. */
 @SuppressLint("ViewConstructor")
-class EmojiView(context: Context, recent: List<String>, ink: Int, bottom: (LinearLayout) -> Unit, private val write: (String) -> Unit) : LinearLayout(context) {
+class EmojiView(context: Context, recent: List<String>, ink: Int, search: View, bottom: (LinearLayout) -> Unit, private val write: (String) -> Unit) : LinearLayout(context) {
     private val density = resources.displayMetrics.density
     private fun dp(v: Int) = (v * density + 0.5f).toInt()
     private val groups = (if (recent.isEmpty()) emptyList() else listOf("🕘" to recent)) + Emoji.groups
@@ -82,7 +82,7 @@ class EmojiView(context: Context, recent: List<String>, ink: Int, bottom: (Linea
         orientation = VERTICAL
         grid.adapter = adapter
         addView(grid, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
-        addView(LinearLayout(context).apply { for (t in tabs) addView(t, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)) }, LayoutParams(LayoutParams.MATCH_PARENT, dp(38)))
+        addView(LinearLayout(context).apply { addView(search, LayoutParams(dp(42), LayoutParams.MATCH_PARENT)); for (t in tabs) addView(t, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)) }, LayoutParams(LayoutParams.MATCH_PARENT, dp(38)))
         addView(LinearLayout(context).also(bottom), LayoutParams(LayoutParams.MATCH_PARENT, dp(44)))
         open(0)
     }

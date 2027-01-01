@@ -111,12 +111,18 @@ fun HomeScreen(go: (Screen) -> Unit) {
         if (!s.thanked) usage(history).let { (words, saved) ->
             if (words >= THANKS_AFTER_WORDS && saved > 0) item { ThanksCard(words, saved) { app.settings.update { it.copy(thanked = true) } } }
         }
+        item { Section(tr(R.string.part_writing)) }
         item {
             Card {
-                LinkRow(tr(R.string.ways), if (s.way == Way.Keyboard) tr(R.string.way_keyboard) else tr(R.string.way_button) + if (s.bubble) "" else " · " + tr(R.string.off)) { go(Screen.Speaking) }
+                LinkRow(tr(if (s.way == Way.Keyboard) R.string.way_keyboard else R.string.way_button), if (s.way == Way.Keyboard) tr(R.string.way_keyboard_text) else if (s.bubble) tr(R.string.way_button_text) else tr(R.string.off)) { go(Screen.Speaking) }
+                LinkRow(tr(R.string.ai_rewriting), if (s.ai.ready(installed)) tr(if (s.ai.where == Where.Phone) R.string.ai_phone else R.string.ai_online) else tr(if (s.ai.enabled) R.string.ai_unfinished else R.string.ai_off_text)) { go(Screen.Ai) }
                 LinkRow(tr(R.string.languages_models), s.languages.map { localName(it) }.joinToString(", ") + " · " + modelName(app, s)) { go(Screen.Speech) }
                 LinkRow(tr(R.string.dictionary_snippets), tr(R.string.dictionary_counts, s.dictionary.size, s.snippets.size)) { go(Screen.Words) }
-                LinkRow(tr(R.string.ai_rewriting), if (s.ai.ready(installed)) tr(if (s.ai.where == Where.Phone) R.string.ai_phone else R.string.ai_online) else tr(if (s.ai.enabled) R.string.ai_unfinished else R.string.ai_off_text)) { go(Screen.Ai) }
+            }
+        }
+        item { Section(tr(R.string.part_app)) }
+        item {
+            Card {
                 LinkRow(tr(R.string.app_settings), tr(R.string.app_settings_text)) { go(Screen.Settings) }
                 LinkRow(tr(R.string.how_it_works), tr(R.string.how_it_works_text)) { go(Screen.Guide) }
             }

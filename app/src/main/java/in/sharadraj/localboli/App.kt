@@ -6,6 +6,7 @@ import android.content.res.Resources
 import `in`.sharadraj.localboli.ai.AiClient
 import `in`.sharadraj.localboli.ai.Assistant
 import `in`.sharadraj.localboli.ai.LocalAi
+import `in`.sharadraj.localboli.data.Clips
 import `in`.sharadraj.localboli.data.History
 import `in`.sharadraj.localboli.data.Secret
 import `in`.sharadraj.localboli.data.SettingsStore
@@ -15,11 +16,15 @@ import `in`.sharadraj.localboli.engine.ModelStore
 import `in`.sharadraj.localboli.engine.phoneLanguages
 import `in`.sharadraj.localboli.service.Layout
 import `in`.sharadraj.localboli.text.Glide
+import `in`.sharadraj.localboli.text.Hinglish
+import `in`.sharadraj.localboli.text.Next
+import `in`.sharadraj.localboli.text.Typist
 import `in`.sharadraj.localboli.text.Words
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.io.File
 import java.util.Locale
 
 /** The app's few long-lived objects, shared by the screens, the button and the keyboard. */
@@ -43,17 +48,47 @@ class App : Application() {
     /** Our keyboard is open, so the button is not needed. */
     val keyboardOpen = MutableStateFlow(false)
 
-    private var wordsInUse: Pair<String, Words>? = null
-    /** The words the keyboard suggests in [language]. Slow the first time. */
-    @Synchronized
-    fun words(language: String): Words = wordsInUse?.takeIf { it.first == language }?.second
-        ?: Words(assets.open("words/$language.txt").bufferedReader().readLines(), Locale.forLanguageTag(language)).also { wordsInUse = language to it }
+    /** What was copied lately, if the user wants that kept. */
+    val clips by lazy { Clips(File(noBackupFilesDir, "clips.json")) }
 
-    /** Finds drawn words in this layout. Slow. */
-    fun glide(layout: Layout): Glide {
-        val words = words(layout.language)
-        return Glide(words.list, layout.places(), words::plain)
+    private val wordsInUse = HashMap<String, Words>()
+    private var typistInUse: Pair<Any, Typist>? = null
+    private var hinglishInUse: Hinglish? = null
+    private fun lines(file: String) = runCatching { assets.open(file).bufferedReader().readLines() }.getOrDefault(emptyList())
+
+    /** The commonest words of [language]. Slow the first time, as are the next three. */
+    @Synchronized
+    fun words(language: String): Words = wordsInUse.getOrPut(language) { Words(lines("words/$language.txt"), Locale.forLanguageTag(language)) }
+
+    @Synchronized
+    fun hinglish(): Hinglish = hinglishInUse ?: run {
+        val english = words("en").list.take(8000).mapTo(HashSet()) { it.lowercase() }
+        Hinglish(lines("words/${Layout.HINGLISH}.txt"), words("hi").list) { it in english }.also { hinglishInUse = it }
     }
+
+    /** Who helps with typing in this layout. */
+    @Synchronized
+    fun typist(layout: Layout): Typist {
+        val s = settings.now
+        val language = if (layout.isHinglish) "hi" else layout.language
+        val indian = s.writesHinglish || phoneLocales().any { it.country == "IN" || it.language == "hi" }
+        val key = listOf(language, s.languages, indian, layout.isHinglish)
+        typistInUse?.let { if (it.first == key) return it.second }
+        val latin = language != "hi" && language != "ru"
+        val known = lines("known/$language.txt").toHashSet()
+        if (latin) {
+            // people mix their languages, and everybody mixes in English
+            for (l in Layout.of(s.languages).map { it.language } - listOf(language, "hi", "ru")) words(l).list.mapTo(known) { it.lowercase() }
+            if (language != "en") words("en").list.take(5000).filter { it.length > 2 }.mapTo(known) { it.lowercase() }
+        }
+        val next = runCatching { Next(assets.open("next/$language.bin").readBytes()) }.getOrNull()
+        val places = if (layout.isHinglish) emptyList() else layout.places()
+        return Typist(words(language), next, known, places, if (latin && indian) hinglish() else null, language != "de").also { typistInUse = key to it }
+    }
+
+    /** Finds drawn words in this layout; in Hinglish, their spellings. */
+    fun glide(layout: Layout): Glide =
+        if (layout.isHinglish) Glide(hinglish().drawable(), layout.places()) { it } else words(layout.language).let { Glide(it.list, layout.places(), it::plain) }
 
     @Suppress("DEPRECATION") // the constants are; the callback is not
     override fun onTrimMemory(level: Int) {

@@ -3,7 +3,7 @@ package `in`.sharadraj.localboli.text
 import java.text.Normalizer
 import java.util.Locale
 
-/** Suggests words while typing, from a list with the commonest word first. Nothing that is typed is kept. */
+/** A language's words, from a list with the commonest word first. */
 class Words(val list: List<String>, private val locale: Locale) {
     private class Word(val text: String, val plain: String, val rank: Int)
 
@@ -15,8 +15,11 @@ class Words(val list: List<String>, private val locale: Locale) {
         return if (small.all { it < '\u0080' } || small.any { it in '\u0900'..'\u097f' }) small else Normalizer.normalize(small, Normalizer.Form.NFD).replace(MARKS, "")
     }
 
-    /** Up to [count] words that [typed] may become or may have been meant as. [own]: the user's words, which go first. */
-    fun suggest(typed: String, own: List<String> = emptyList(), count: Int = 3): List<String> {
+    /**
+     * Up to [count] words that [typed] may become or may have been meant as. [own]: the user's words, which go first.
+     * [likely]: the places of words that fit what stands before.
+     */
+    fun suggest(typed: String, own: List<String> = emptyList(), count: Int = 3, likely: List<Int> = emptyList()): List<String> {
         if (typed.isEmpty()) return emptyList()
         val p = plain(typed).ifEmpty { return emptyList() }
         val found = ArrayList<Pair<String, Int>>()
@@ -31,12 +34,22 @@ class Words(val list: List<String>, private val locale: Locale) {
         // Only what is no word can be a slip, and hardly if common words begin like it.
         val later = if (found.any { it.second < COMMON }) words.size else 0
         if (!known && p.length >= 3) for (w in words) if (oneSlip(p, w.plain)) found += w.text to w.rank + later
-        return (own.filter { plain(it).startsWith(p) } + found.sortedBy { it.second }.take(count + 1).map { it.first })
+        return (own.filter { plain(it).startsWith(p) } + found.sortedBy { (_, rank) -> likely.indexOf(rank).let { if (it >= 0) it - likely.size else rank } }.take(count + 1).map { it.first })
             .map { like(typed, it) }.filter { it != typed }.distinct().take(count)
     }
 
+    /** Words that differ from [plain] only in accents, apostrophes and capitals, the commonest first. */
+    internal fun same(plain: String): List<String> {
+        var i = words.binarySearchBy(plain) { it.plain }.also { if (it < 0) return emptyList() }
+        while (i > 0 && words[i - 1].plain == plain) i--
+        return generateSequence(i) { it + 1 }.takeWhile { it < words.size && words[it].plain == plain }.map { words[it] }.sortedBy { it.rank }.map { it.text }.toList()
+    }
+
+    /** Calls [found] with every word that is one slip from [plain]: the word, its plain form and its place. */
+    internal fun slips(plain: String, found: (String, String, Int) -> Unit) { for (w in words) if (oneSlip(plain, w.plain)) found(w.text, w.plain, w.rank) }
+
     /** Gives [word] the capitals of [typed]. */
-    private fun like(typed: String, word: String) = when {
+    internal fun like(typed: String, word: String) = when {
         typed.length > 1 && typed.all { !it.isLetter() || it.isUpperCase() } && typed.any { it.isUpperCase() } -> word.uppercase(locale)
         typed[0].isUpperCase() -> word.replaceFirstChar { it.titlecase(locale) }
         else -> word
@@ -61,6 +74,19 @@ class Words(val list: List<String>, private val locale: Locale) {
 
         /** The word that ends where [before] ends. */
         fun last(before: String): String = before.takeLastWhile { it.isLetter() || it.isMark() || it == '\'' || it == '’' }.trimStart('\'', '’')
+
+        /** Where the last [count] words of [text] begin. Signs between words count as words of their own. */
+        fun back(text: String, count: Int): Int {
+            fun inWord(c: Char) = c.isLetterOrDigit() || c.isMark() || c == '\'' || c == '’' || c == '\u200d'
+            var i = text.length
+            repeat(count) {
+                while (i > 0 && text[i - 1].isWhitespace()) i--
+                if (i == 0) return 0
+                val word = inWord(text[i - 1])
+                while (i > 0 && !text[i - 1].isWhitespace() && inWord(text[i - 1]) == word) i--
+            }
+            return i
+        }
 
         private fun Char.isMark() = category == CharCategory.NON_SPACING_MARK || category == CharCategory.COMBINING_SPACING_MARK
     }
