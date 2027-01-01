@@ -12,19 +12,19 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
-import android.view.WindowInsets
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import `in`.sharadraj.localboli.R
 import `in`.sharadraj.localboli.data.Appearance
 import `in`.sharadraj.localboli.data.BubbleFill
+import `in`.sharadraj.localboli.data.Settings
 import `in`.sharadraj.localboli.data.SettingsStore
 import `in`.sharadraj.localboli.localized
 
 /**
- * What the speech keyboard shows: the words or the sound on top, one big microphone with the user's own look, and below
- * it the way back to the other keyboard, the style, delete and enter.
+ * What the keyboard shows while someone dictates: the words or the sound on top, one big microphone with the user's own
+ * look, and below it the style, delete and enter.
  */
 @SuppressLint("ClickableViewAccessibility", "ViewConstructor")
 class KeyboardPanel(context: Context, private val settings: SettingsStore, private val listener: Listener) : LinearLayout(context) {
@@ -36,8 +36,10 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
         fun onStyle()
         fun onBackspace()
         fun onEnter()
-        fun onOtherKeyboard()
     }
+
+    /** [isNeeded] may have changed. */
+    var onRender = {}
 
     private val ui = Handler(Looper.getMainLooper())
     private val density = resources.displayMetrics.density
@@ -47,7 +49,6 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
     private val cancel = key(R.drawable.ic_close)
     private val main = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
     private val wave = WaveView(context)
-    private val other = key(R.drawable.ic_keyboard)
     private val style = TextView(context).apply { textSize = 14f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER; maxWidth = dp(150); setPadding(dp(16), 0, dp(16), 0) }
     private val backspace = key(R.drawable.ic_backspace)
     private val enter = key(R.drawable.ic_enter)
@@ -62,29 +63,30 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
     init {
         orientation = VERTICAL
         setPadding(dp(8), dp(8), dp(8), dp(8))
-        addView(caption, LayoutParams(LayoutParams.MATCH_PARENT, dp(72)))
-        addView(row(side(cancel, KEY), main to LayoutParams(dp(MAIN), dp(MAIN)), side(wave, 96)), LayoutParams(LayoutParams.MATCH_PARENT, dp(MAIN + 16)))
-        val gap = View(context) to LayoutParams(dp(KEY), 1) // keeps the style in the middle
+        addView(caption, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        addView(row(side(cancel, KEY), main to LayoutParams(dp(MAIN), dp(MAIN)), side(wave, 96)), LayoutParams(LayoutParams.MATCH_PARENT, dp(MAIN + 8)))
+        val gap = View(context) to LayoutParams(dp(2 * KEY), 1) // keeps the style in the middle
         val middle = LinearLayout(context).apply { gravity = Gravity.CENTER; addView(style, LayoutParams(LayoutParams.WRAP_CONTENT, dp(40))) }
-        addView(row(small(other), gap, middle to LayoutParams(0, dp(KEY), 1f), small(backspace), small(enter)), LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY)))
+        addView(row(gap, middle to LayoutParams(0, dp(KEY), 1f), small(backspace), small(enter)), LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY)))
 
         cancel.setOnClickListener { tick(it); listener.onCancel() }
         style.setOnClickListener { tick(it); listener.onStyle() }
-        other.setOnClickListener { tick(it); listener.onOtherKeyboard() }
         enter.setOnClickListener { tick(it); listener.onEnter() }
-        backspace.setOnTouchListener(Repeat())
+        backspace.setOnTouchListener(repeat())
         backspace.setOnClickListener { listener.onBackspace() }
-        main.setOnTouchListener(TapOrHold())
+        main.setOnTouchListener(tapOrHold())
         main.setOnClickListener { listener.onTap() }
-        setOnApplyWindowInsetsListener { _, insets ->
-            // the system's own row below keyboards
-            @Suppress("DEPRECATION")
-            val below = if (Build.VERSION.SDK_INT >= 30) insets.getInsets(WindowInsets.Type.systemBars()).bottom else insets.systemWindowInsetBottom
-            setPadding(dp(8), dp(8), dp(8), dp(8) + below)
-            insets
-        }
+        caption.setOnClickListener { clearMessage(); render() }
         applySettings()
     }
+
+    /** Someone is speaking, or there is something to read. */
+    val isNeeded get() = phase != Phase.Idle || message != null
+
+    /** For every microphone. */
+    fun tapOrHold(): OnTouchListener = TapOrHold()
+    /** For every delete key. */
+    fun repeat(): OnTouchListener = Repeat()
 
     private fun key(icon: Int) = ImageView(context).apply { setImageResource(icon); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(12), dp(12), dp(12), dp(12)) }
     private fun small(v: View) = v to LayoutParams(dp(KEY), dp(KEY))
@@ -97,20 +99,15 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
     fun applySettings() {
         val s = settings.now
         look = Look.of(s, context)
-        val dark = when (s.appearance) {
-            Appearance.System -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-            Appearance.Light -> false
-            Appearance.Dark -> true
-        }
+        val dark = isDark(s, context)
         val ink = if (dark) PAPER else INK
         setBackgroundColor(if (dark) INK else PAPER)
         caption.setTextColor(ink)
         wave.setColour(ink)
         style.setTextColor(ink)
         style.background = GradientDrawable().apply { setColor((ink and 0xFFFFFF) or 0x1F000000); cornerRadius = dp(20).toFloat() }
-        for (k in listOf(cancel, other, backspace, enter)) k.setColorFilter(ink)
+        for (k in listOf(cancel, backspace, enter)) k.setColorFilter(ink)
         cancel.contentDescription = say(R.string.discard)
-        other.contentDescription = say(R.string.other_keyboard)
         backspace.contentDescription = say(R.string.delete)
         enter.contentDescription = say(R.string.enter_key)
         render()
@@ -162,8 +159,7 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
         wave.visibility = if (listening) VISIBLE else INVISIBLE
         // Always in the user's colour: on this panel, a dark button could not be told from the background.
         val coloured = settings.now.bubbleFill == BubbleFill.Colour
-        val fill = if (coloured) look.background else look.button
-        val sign = if (coloured) look.content else look.onButton
+        val (fill, sign) = look.strong(coloured)
         main.background = GradientDrawable().apply {
             cornerRadius = dp(MAIN) * settings.now.bubbleShape.corner
             setColor(fill)
@@ -179,6 +175,7 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
         val inset = (dp(MAIN) * if (busy || (listening && !held)) 0.3f else look.inset).toInt()
         main.setPadding(inset, inset, inset, inset)
         main.contentDescription = say(when (phase) { Phase.Idle -> R.string.dictate; Phase.Listening -> R.string.finish; Phase.Recognizing -> R.string.recognizing; Phase.Rewriting -> R.string.skip_ai })
+        onRender()
     }
 
     private fun say(id: Int) = context.localized().getString(id)
@@ -248,7 +245,14 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
         const val MAIN = 84
         const val KEY = 48
         const val HOLD_MS = 320L
-        const val INK = 0xFF14171C.toInt()
-        const val PAPER = 0xFFFAF6EE.toInt()
     }
+}
+
+internal const val INK = 0xFF14171C.toInt()
+internal const val PAPER = 0xFFFAF6EE.toInt()
+
+internal fun isDark(s: Settings, context: Context) = when (s.appearance) {
+    Appearance.System -> context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    Appearance.Light -> false
+    Appearance.Dark -> true
 }

@@ -8,15 +8,18 @@ import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
 import android.os.SystemClock
 import android.text.InputType
+import android.icu.text.BreakIterator
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputMethodManager
 import `in`.sharadraj.localboli.R
 import `in`.sharadraj.localboli.ai.label
 import `in`.sharadraj.localboli.app
 import `in`.sharadraj.localboli.localized
 import `in`.sharadraj.localboli.text.TextPipeline
+import `in`.sharadraj.localboli.text.Words
 import `in`.sharadraj.localboli.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,18 +28,24 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 /**
- * A keyboard for speaking only, for those who do not want the accessibility service. It stands in for the user's own
- * keyboard while they dictate, and then gives way to it again.
+ * A whole keyboard, with a microphone: for those who do not want the accessibility service. What is typed goes into the
+ * field and nowhere else; it is neither kept nor sent.
  */
-class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardPanel.Listener {
+class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var dictation: Dictation
-    private var panel: KeyboardPanel? = null
-    /** The text of this dictation is in the field, and there is nothing else to tell. */
-    private var written = false
-    private var told = false
+    private var view: KeyboardView? = null
+    private val panel get() = view?.voice
+    private var words: Words? = null
+    private var loading: Job? = null
+    private var suggesting: Job? = null
+    /** A suggestion has added a space, which a full stop or comma takes back. */
+    private var spaceIsOurs = false
+    private var lastSpace = 0L
     private var opening: Job? = null
 
     override fun onCreate() {
@@ -44,9 +53,9 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardPanel.Listener 
         dictation = Dictation(app, scope, this)
     }
 
-    override fun onCreateInputView(): View = KeyboardPanel(this, app.settings, this).also {
-        panel = it
-        it.setPhase(dictation.phase)
+    override fun onCreateInputView(): View = KeyboardView(this, app.settings, this).also {
+        view = it
+        it.voice.setPhase(dictation.phase)
     }
 
     /** In landscape, Android would otherwise cover the app with a text field of its own. */
@@ -69,8 +78,16 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardPanel.Listener 
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        panel?.applySettings()
+        spaceIsOurs = false
+        lastSpace = 0
+        view?.start(info)
         showStyle()
+        look()
+    }
+
+    override fun onUpdateSelection(oldStart: Int, oldEnd: Int, start: Int, end: Int, composingStart: Int, composingEnd: Int) {
+        super.onUpdateSelection(oldStart, oldEnd, start, end, composingStart, composingEnd)
+        if (dictation.phase == Phase.Idle) look()
     }
 
     override fun onWindowShown() {
@@ -111,24 +128,102 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardPanel.Listener 
         showStyle()
     }
 
-    override fun onBackspace() = sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+    override fun onBackspace() {
+        spaceIsOurs = false
+        sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+    }
 
     /** Sends, searches or starts a new line, whichever the field asks for. */
-    override fun onEnter() = sendKeyChar('\n')
+    override fun onEnter() {
+        if (!sendDefaultEditorAction(true)) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+    }
+
+    override fun onText(text: String) {
+        val input = currentInputConnection ?: return
+        if (spaceIsOurs && text in CLOSING && input.getTextBeforeCursor(1, 0)?.toString() == " ") {
+            input.beginBatchEdit()
+            input.deleteSurroundingText(1, 0)
+            input.commitText("$text ", 1)
+            input.endBatchEdit()
+        } else {
+            input.commitText(text, 1)
+            spaceIsOurs = false
+        }
+    }
+
+    override fun onSpace() {
+        val input = currentInputConnection ?: return
+        val now = SystemClock.uptimeMillis()
+        val twice = now - lastSpace < 600 && !spaceIsOurs && view?.isProse() == true
+        lastSpace = if (twice) 0 else now
+        spaceIsOurs = false
+        val before = if (twice) input.getTextBeforeCursor(2, 0)?.toString().orEmpty() else ""
+        if (before.length == 2 && before[1] == ' ' && !before[0].isWhitespace() && before[0].toString() !in CLOSING) {
+            input.beginBatchEdit()
+            input.deleteSurroundingText(1, 0)
+            input.commitText("${view?.layout?.stop} ", 1)
+            input.endBatchEdit()
+        } else input.commitText(" ", 1)
+    }
+
+    /** Arrow keys would leave the field at its end, so the cursor is placed instead. */
+    override fun onMove(steps: Int) {
+        val input = currentInputConnection ?: return
+        val text = input.getExtractedText(ExtractedTextRequest(), 0) ?: return
+        val whole = text.text?.toString() ?: return
+        val signs = BreakIterator.getCharacterInstance().apply { setText(whole) }
+        var at = text.selectionEnd.coerceIn(0, whole.length)
+        repeat(abs(steps)) {
+            at = (if (steps > 0) signs.following(at.coerceAtMost(whole.length - 1).coerceAtLeast(0)) else signs.preceding(at)).let { if (it == BreakIterator.DONE) at else it }
+        }
+        input.setSelection(text.startOffset + at, text.startOffset + at)
+    }
+
+    override fun onSuggestion(word: String) {
+        val input = currentInputConnection ?: return
+        val typed = Words.last(input.getTextBeforeCursor(WORD, 0)?.toString().orEmpty())
+        input.beginBatchEdit()
+        input.deleteSurroundingText(typed.length, 0)
+        input.commitText("$word ", 1)
+        input.endBatchEdit()
+        spaceIsOurs = true
+    }
+
+    override fun onLayout(layout: Layout) {
+        loading?.cancel()
+        words = null
+        loading = scope.launch {
+            words = withContext(Dispatchers.Default) { app.words(layout.language) }
+            look()
+        }
+    }
+
+    /** Looks at the field around the cursor: does it want a capital, and which words may be meant? */
+    private fun look() {
+        val v = view ?: return
+        val input = currentInputConnection ?: return
+        v.setCapital(!v.isPassword && input.getCursorCapsMode(currentInputEditorInfo?.inputType ?: 0) != 0)
+        suggesting?.cancel()
+        val list = words
+        val typed = if (list != null && v.wantsWords() && input.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() != true) Words.last(input.getTextBeforeCursor(WORD, 0)?.toString().orEmpty()) else ""
+        if (list == null || typed.isEmpty()) return v.showWords(emptyList())
+        val own = app.settings.now.dictionary.map { it.word }
+        suggesting = scope.launch { v.showWords(withContext(Dispatchers.Default) { list.suggest(typed, own) }) }
+    }
 
     override fun onOtherKeyboard() {
         dictation.cancel()
-        if (!switchToPreviousInputMethod()) getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+        if (!switchToPreviousInputMethod()) onKeyboardList()
     }
 
+    override fun onKeyboardList() = getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+
     private fun begin() {
+        if (isPassword(currentInputEditorInfo?.inputType ?: 0)) return onMessage(say(R.string.no_passwords))
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return
         }
-        if (isPassword(currentInputEditorInfo?.inputType ?: 0)) return onMessage(say(R.string.no_passwords))
-        written = false
-        told = false
         dictation.start()
     }
 
@@ -136,26 +231,20 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardPanel.Listener 
 
     private fun showStyle() {
         val ai = app.settings.now.ai
-        panel?.setStyle(if (ai.ready) ai.styleFor(currentApp())?.label(this) ?: say(R.string.as_spoken) else null)
+        view?.setStyle(if (ai.ready) ai.styleFor(currentApp())?.label(this) ?: say(R.string.as_spoken) else null)
     }
 
     // --- Dictation.Ui ---
 
     override fun onPhase(phase: Phase) {
         panel?.setPhase(phase)
-        if (phase != Phase.Idle || !written) return
-        written = false
-        // A message has to stay on screen until it is read.
-        if (!told && app.settings.now.keyboardGoesBack) switchToPreviousInputMethod()
+        if (phase == Phase.Idle) look()
     }
 
     override fun onLevel(level: Float) { panel?.setLevel(level) }
     override fun onPartial(text: String) { panel?.setCaption(text) }
 
-    override fun onMessage(text: String) {
-        told = true
-        panel?.showMessage(text)
-    }
+    override fun onMessage(text: String) { panel?.showMessage(text) }
 
     override fun currentApp(): String = currentInputEditorInfo?.packageName.orEmpty()
 
@@ -167,7 +256,6 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardPanel.Listener 
         val old = beforeCursor()
         val sent = currentInputConnection?.commitText(TextPipeline.fit(text, old?.takeLast(1).orEmpty()), 1) == true
         if (sent && seenSoon { landed(old, beforeCursor(), text) }) {
-            written = true
             panel?.confirm()
         } else {
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Local Boli", text))
@@ -176,6 +264,13 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardPanel.Listener 
     }
 
     private fun beforeCursor(): String? = currentInputConnection?.getTextBeforeCursor(LOOK_BACK, 0)?.toString()
+
+    private companion object {
+        /** Longer words are not looked up. */
+        const val WORD = 48
+        /** These belong right behind a word. */
+        val CLOSING = setOf(".", ",", "!", "?", ";", ":", "…", ")", "।")
+    }
 }
 
 /** Whether a field of this input type holds a password: text, visible, web or number. */

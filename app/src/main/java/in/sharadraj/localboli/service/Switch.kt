@@ -3,6 +3,7 @@ package `in`.sharadraj.localboli.service
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.database.ContentObserver
 import android.os.Build
@@ -16,6 +17,12 @@ import android.service.quicksettings.TileService
 import android.view.MotionEvent
 import android.view.inputmethod.InputMethodManager
 import `in`.sharadraj.localboli.app
+
+/** Our keyboard is switched on in Android's list of keyboards. */
+fun Context.hasKeyboard() = getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName == packageName }
+
+/** Our keyboard is the one that opens. */
+fun Context.usesKeyboard() = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.startsWith("$packageName/") == true
 
 /** A Quick Settings tile that opens Android's list of keyboards: one tap from any app, without a permission. */
 class SwitchTile : TileService() {

@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "voice" lets the microphone key of some other keyboards open this one. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="in.sharadraj.localboli.ui.MainActivity"
     android:supportsSwitchingToNextInputMethod="true">
     <subtype
-        android:imeSubtypeMode="voice"
-        android:overridesImplicitlyEnabledSubtype="true" />
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true" />
 </input-method>

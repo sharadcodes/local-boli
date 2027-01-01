@@ -34,7 +34,7 @@ letter of the word, with your voice coming out of it.
 
 **Writes**
 - Tap to start and finish, or hold the button like a walkie-talkie
-- Floating button, or a speech keyboard that needs no accessibility permission
+- Floating button next to your own keyboard, or a whole keyboard with a microphone that needs no accessibility permission
 - Shows the words while you speak
 - Copies the text to the clipboard if an app does not accept it, so nothing you said is lost
 - Understands 73 languages with small packs, and tells yours apart by itself
@@ -62,13 +62,19 @@ Everything beyond plain dictation is optional and can be switched off.
 2. Open Local Boli, check your languages and download the speech model. About 35 MB, once.
 3. Choose how you want to speak, and allow the microphone. Local Boli takes you to the right setting:
 
-<img src="docs/images/ways.png" alt="Choosing between the floating button and the speech keyboard" width="280">
+<img src="docs/images/ways.png" alt="Choosing between the floating button and the keyboard" width="280">
 
-| | Floating button | Speech keyboard |
+| | Floating button | Boli keyboard |
 | --- | --- | --- |
-| **Switch on** | Local Boli under Accessibility | Boli speech keyboard in Android's list of keyboards |
-| **Use** | Tap the button next to your keyboard | While you write, open the keyboard list and choose it: from the notification, the keyboard icon, a Quick Settings tile or a small floating button. Your usual keyboard comes back afterwards |
-| **Good for** | The quickest way | Phones with banking apps that refuse accessibility services |
+| **Switch on** | Local Boli under Accessibility | Boli keyboard in Android's list of keyboards, then choose it |
+| **Use** | Tap the button next to your keyboard | Type as usual, and tap the microphone when you would rather talk |
+| **Good for** | Keeping the keyboard you have | Phones with banking apps that refuse accessibility services |
+
+<img src="docs/images/keyboard.png" alt="The Boli keyboard with its letters, and while it listens" width="640">
+
+The keyboard has layouts for English, Hindi (InScript), Spanish, Portuguese, French, German and Russian, numbers, signs
+and emoji, and suggests words without the internet. Hold a letter for its accents, slide on the space bar to move the
+cursor, and hold the space bar to change to another keyboard. It has no swipe typing and no automatic correction yet.
 
 **"Restricted setting"?** Android says this about apps from outside the Play Store. Open the phone's settings for the
 Local Boli app, tap **⋮** at the top right, choose **Allow restricted settings**, and try again.
@@ -94,7 +100,8 @@ ordinary phones. For more accuracy, or other languages, pick one of these from t
 - Sound is processed in memory and never stored or sent.
 - The internet is used for downloading models, and for AI rewriting if you turn it on. Then the text goes to the server you chose, and to nobody else.
 - Three times a day, the app reads [a small file](update.json) here on GitHub to see whether there is a new version. It sends no voice, no text and no user ID, but GitHub sees your IP address, as with any download. You can switch this off under App settings.
-- The accessibility service is how the button can appear over other apps and write into them. It looks at the field you are writing in, and leaves password fields alone. The speech keyboard works without it.
+- The accessibility service is how the button can appear over other apps and write into them. It looks at the field you are writing in, and leaves password fields alone. The Boli keyboard works without it.
+- What you type on the Boli keyboard goes into the field you are writing in. It is neither kept nor sent, and the word suggestions are worked out on the phone. Only your recent emoji are remembered.
 - History stays on the phone and can be switched off. API keys are stored encrypted.
 - No analytics, no ads, no account.
 

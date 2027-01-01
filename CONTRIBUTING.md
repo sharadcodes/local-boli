@@ -21,11 +21,12 @@ needed again when `engine/` changes. The APKs are in `app/build/outputs/apk/debu
 | --- | --- |
 | `engine/` | Rust library: TinyASR and transcribe.cpp behind one small interface |
 | `app/…/engine` | Microphone, models, downloads |
-| `app/…/service` | The floating button, the speech keyboard, one dictation from start to end, writing into other apps |
-| `app/…/text` | Dictionary, snippets, fillers, line breaks. Plain functions with tests |
+| `app/…/service` | The floating button, the keyboard and its layouts, one dictation from start to end, writing into other apps |
+| `app/…/text` | Dictionary, snippets, fillers, line breaks, word suggestions. Plain functions with tests |
 | `app/…/ai` | OpenAI-compatible client, styles and prompts |
 | `app/…/ui` | Screens, in Compose |
 | `app/src/main/assets/catalog.json` | Models on offer, written by `scripts/update-catalog.py` |
+| `app/src/main/assets/words/` | The keyboard's words, commonest first, written by `scripts/make-words.py` |
 
 ## Testing
 

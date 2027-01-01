@@ -22,7 +22,7 @@ enum class BubbleShape(val corner: Float) { Circle(0.5f), Soft(0.34f), Square(0.
 enum class BubbleIcon { Logo, Mic, Wave }
 enum class BubbleFill { Dark, Light, Colour }
 
-/** How the user dictates: the floating button over their keyboard, or the speech keyboard in its place. */
+/** How the user dictates: the floating button over their keyboard, or a keyboard of ours with a microphone. */
 enum class Way { Button, Keyboard }
 
 enum class Appearance { System, Light, Dark }
@@ -57,13 +57,11 @@ data class Settings(
     /** Show the bubble only while the keyboard is open. */
     val bubbleOnlyWhenTyping: Boolean = true,
     val haptics: Boolean = true,
-    /** The speech keyboard gives way to the one before it once the text is written. */
-    val keyboardGoesBack: Boolean = true,
-    /** Ways to the speech keyboard from other apps; see KeyboardSwitch. */
-    val switchNotification: Boolean = true,
-    val switchFloating: Boolean = false,
-    /** The home screen has offered the ways above. */
-    val switchOffered: Boolean = false,
+    /** The keyboard's letters were last those of this language. */
+    val keyboardLanguage: String = "",
+    val numberRow: Boolean = false,
+    val suggestions: Boolean = true,
+    val recentEmoji: List<String> = emptyList(),
     val keepHistory: Boolean = true,
     /** Look for new versions three times a day. */
     val updateCheck: Boolean = true,

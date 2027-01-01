@@ -8,11 +8,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Only for the floating button that switches to the speech keyboard. The user grants it, if they want the button. -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-
     <uses-feature android:name="android.hardware.microphone" android:required="true" />
 
     <!-- Plain http is limited to the home network in ai/AiClient.kt -->
@@ -64,25 +59,8 @@
             </intent-filter>
             <meta-data
                 android:name="android.view.im"
-                android:resource="@xml/speech_keyboard" />
+                android:resource="@xml/keyboard" />
         </service>
-
-        <service
-            android:name=".service.SwitchService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Shows a floating button, which the user has switched on, that opens the list of keyboards" />
-        </service>
-        <receiver
-            android:name=".service.SwitchReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
 
         <!-- One tap to the list of keyboards -->
         <service

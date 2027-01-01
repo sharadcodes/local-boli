@@ -65,7 +65,7 @@ fun LookCard(s: Settings, set: ((Settings) -> Settings) -> Unit) = Card {
     val solid = tr(R.string.solidness)
     Box(Modifier.fillMaxWidth().height((BUBBLE_SIZES.last + 16).dp), contentAlignment = Alignment.Center) { Preview(s) }
     // The keyboard itself has a size of its own and is never see-through.
-    if (s.way == Way.Button || s.switchFloating) {
+    if (s.way == Way.Button) {
         Labelled(tr(R.string.size), "${s.bubbleSize}") {
             Slider(
                 s.bubbleSize.toFloat(), { v -> set { it.copy(bubbleSize = v.roundToInt()) } }, Modifier.semantics { contentDescription = size },

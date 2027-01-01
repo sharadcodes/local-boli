@@ -26,6 +26,9 @@ class Look(
     /** Free space around the icon, as a share of the size. */
     val inset: Float,
 ) {
+    /** Background and sign for what must stand out: always in the user's colour. */
+    fun strong(coloured: Boolean) = if (coloured) background to content else button to onButton
+
     companion object {
         private const val INK = 0xFF14171C.toInt()
         private const val PAPER = 0xFFF4F5F7.toInt()

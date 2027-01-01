@@ -77,10 +77,10 @@ internal data class Frame(
     val pressed: Boolean = false,
     val target: Boolean = false,
     val note: String? = null,
-    /** The speech keyboard is open instead of the usual one. */
+    /** The keyboard listens, and shows that instead of its keys. */
     val panel: Boolean = false,
     val button: Boolean = true,
-    /** The finger is on the keyboard icon below the keyboard. */
+    /** The finger is on the microphone of the keyboard. */
     val switching: Boolean = false,
 )
 
@@ -109,17 +109,19 @@ internal val buttonPicture: Picture = { t, say ->
 
 internal val keyboardPicture: Picture = { t, say ->
     val text = say(R.string.demo_way)
+    val words = text.split(' ')
+    // typed up to here, and spoken from here
+    val (typed, rest) = words.take(words.size / 2).joinToString(" ") to words.drop(words.size / 2).joinToString(" ")
     when {
-        t < 0.16f -> Frame(button = false, switching = t > 0.07f)
-        t < 0.28f -> Frame(button = false, panel = true, pressed = t > 0.22f)
-        t < 0.68f -> Frame(button = false, panel = true, mode = Mode.Listening, note = spoken(text, t, 0.3f, 0.58f), pressed = t > 0.63f)
-        t < 0.76f -> Frame(button = false, panel = true, mode = Mode.Working)
+        t < 0.3f -> Frame(button = false, field = spoken(typed, t, 0.02f, 0.2f), switching = t > 0.24f)
+        t < 0.68f -> Frame(button = false, field = typed, panel = true, mode = Mode.Listening, note = spoken(rest, t, 0.34f, 0.58f), pressed = t > 0.63f)
+        t < 0.76f -> Frame(button = false, field = typed, panel = true, mode = Mode.Working)
         else -> Frame(button = false, field = text)
     }
 }
 
-/** The same moments for someone who uses the speech keyboard. */
-private fun onKeyboard(picture: Picture): Picture = { t, say -> picture(t, say).let { it.copy(button = false, panel = it.mode != Mode.Waiting || it.field.isEmpty()) } }
+/** The same moments for someone who uses the keyboard. */
+private fun onKeyboard(picture: Picture): Picture = { t, say -> picture(t, say).let { it.copy(button = false, panel = it.mode != Mode.Waiting) } }
 
 private fun pagesFor(way: Way) = if (way == Way.Button) pages else
     listOf(GuidePage(R.string.guide1_keyboard, R.string.guide1_keyboard_text, keyboardPicture)) +
@@ -232,7 +234,7 @@ internal fun Phone(picture: Picture, running: Boolean, scale: Float = 1f) {
                 Text(f.field.ifEmpty { tr(R.string.demo_message) }, color = if (f.field.isEmpty()) c.outline else c.onSurface, fontSize = 14.sp, lineHeight = 19.sp)
             }
             Spacer(Modifier.height(10.dp))
-            Crossfade(f.panel, label = "keyboard") { if (it) Panel(f, t) else Keyboard(f.switching) }
+            Crossfade(f.panel, label = "keyboard") { if (it) Panel(f, t) else Keyboard(!f.button, f.switching) }
         }
         if (f.target) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).size(58.dp).background(Color(0xE614171C), CircleShape), contentAlignment = Alignment.Center) {
             Text(tr(R.string.hide_10), color = Color.White, fontSize = 10.sp, lineHeight = 12.sp, textAlign = TextAlign.Center)
@@ -245,34 +247,32 @@ internal fun Phone(picture: Picture, running: Boolean, scale: Float = 1f) {
 private fun Line(width: Int, height: Int, color: Color) = Box(Modifier.size(width.dp, height.dp).background(color, RoundedCornerShape(12.dp)))
 
 @Composable
-private fun Keyboard(switching: Boolean) {
+private fun Keyboard(ours: Boolean, pressed: Boolean) {
     val key = MaterialTheme.colorScheme.surfaceContainerHighest
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        for (n in listOf(10, 9, 7)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(n) { Box(Modifier.size(17.dp, 21.dp).background(key, RoundedCornerShape(5.dp))) } }
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(110.dp, 19.dp).background(key, RoundedCornerShape(6.dp)))
-            Box(Modifier.align(Alignment.CenterEnd), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_keyboard), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (switching) Finger()
-            }
+        if (ours) Box(Modifier.align(Alignment.End), contentAlignment = Alignment.Center) {
+            val s = rememberApp().second
+            val (fill, sign) = Look.of(s, LocalContext.current).strong(s.bubbleFill == BubbleFill.Colour)
+            Box(Modifier.size(36.dp, 24.dp).background(Color(fill), CircleShape), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.ic_mic), null, Modifier.size(15.dp), tint = Color(sign)) }
+            if (pressed) Finger()
         }
+        for (n in listOf(10, 9, 7)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(n) { Box(Modifier.size(17.dp, 21.dp).background(key, RoundedCornerShape(5.dp))) } }
+        Box(Modifier.size(110.dp, 19.dp).background(key, RoundedCornerShape(6.dp)))
     }
 }
 
 @Composable
 private fun Finger() = Box(Modifier.offset(6.dp, 8.dp).requiredSize(30.dp).background(Color(0x66808080), CircleShape).border(1.5.dp, Color.White, CircleShape))
 
-/** The speech keyboard, as tall as the usual one so that nothing jumps. */
+/** The keyboard while it listens, as tall as with its keys so that nothing jumps. */
 @Composable
 private fun Panel(f: Frame, t: Float) {
     val s = rememberApp().second
     val look = Look.of(s, LocalContext.current)
-    val coloured = s.bubbleFill == BubbleFill.Colour
-    val fill = Color(if (coloured) look.background else look.button)
-    val sign = Color(if (coloured) look.content else look.onButton)
+    val (fill, sign) = look.strong(s.bubbleFill == BubbleFill.Colour).let { Color(it.first) to Color(it.second) }
     val ink = MaterialTheme.colorScheme.onSurface
-    Column(Modifier.fillMaxWidth().height(103.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp)), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
+    Column(Modifier.fillMaxWidth().height(126.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp)), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) {
             Text(f.note.orEmpty(), color = ink, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2, textAlign = TextAlign.Center)
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

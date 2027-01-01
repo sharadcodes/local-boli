@@ -11,6 +11,7 @@ Local Boli itself is under the [GPL, version 3](LICENSE). These parts keep their
 | [Jetpack Compose](https://developer.android.com/compose), [Kotlin](https://kotlinlang.org) | The app | Apache 2.0 |
 | [Google Sans](https://github.com/googlefonts/googlesans) | Text. Shortened to the scripts the app is translated into | [OFL 1.1](licenses/GoogleSans-OFL.txt) |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | Addresses and model names. Shortened too | [OFL 1.1](licenses/JetBrainsMono-OFL.txt) |
+| [wordfreq](https://github.com/rspeer/wordfreq) by Robyn Speer | The words the keyboard suggests: its most frequent words, filtered and given capitals with the help of [LibreOffice's dictionaries](https://github.com/LibreOffice/dictionaries), without the words on [LDNOOBW's lists](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) | The lists in `app/src/main/assets/words` are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 Models are downloaded by the app and have licenses of their own. The app shows the license before each download from
 Handy's catalog; "own license" means the model's page has the terms. TinyASR's models were trained mainly on
