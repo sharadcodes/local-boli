@@ -276,7 +276,7 @@
     <string name="ways_text">Оба пишут там, где стоит курсор. Потом можно передумать.</string>
     <string name="keyboard_good1">Без доступа к специальным возможностям</string>
     <string name="keyboard_good2">Буквы, цифры, эмодзи и микрофон в одном месте</string>
-    <string name="keyboard_but">Она заменяет обычную клавиатуру. Автоисправления пока нет.</string>
+    <string name="keyboard_but">Она заменяет обычную клавиатуру.</string>
     <string name="other_keyboard">Другая клавиатура</string>
     <string name="try_keyboard_text">Нажмите на поле и печатайте или нажмите микрофон и говорите. Удерживайте пробел, чтобы выбрать другую клавиатуру.</string>
     <string name="turn_on_keyboard">Включите клавиатуру Boli</string>

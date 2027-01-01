@@ -276,7 +276,7 @@
     <string name="ways_text">दोनों वहीं लिखते हैं जहाँ आपका कर्सर है। बाद में बदल सकते हैं।</string>
     <string name="keyboard_good1">एक्सेसिबिलिटी अनुमति की ज़रूरत नहीं</string>
     <string name="keyboard_good2">अक्षर, नंबर, इमोजी और माइक एक ही जगह</string>
-    <string name="keyboard_but">यह आपके आम कीबोर्ड की जगह लेता है। अपने आप सुधार अभी नहीं है।</string>
+    <string name="keyboard_but">यह आपके आम कीबोर्ड की जगह लेता है।</string>
     <string name="other_keyboard">दूसरा कीबोर्ड</string>
     <string name="try_keyboard_text">जगह पर टैप करके टाइप करें, या माइक टैप करके बोलें। दूसरा कीबोर्ड चुनने के लिए स्पेस बार दबाए रखें।</string>
     <string name="turn_on_keyboard">बोली कीबोर्ड चालू करें</string>
