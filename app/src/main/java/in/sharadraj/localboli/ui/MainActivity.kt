@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import `in`.sharadraj.localboli.app
 import `in`.sharadraj.localboli.localized
 
-enum class Screen { Home, Speech, Ai, Words, Bubble, Welcome, Guide, About }
+enum class Screen { Home, Speech, Ai, Words, Bubble, Welcome, Ways, Guide, About }
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.localized())
@@ -51,15 +51,16 @@ class MainActivity : ComponentActivity() {
                         if (screen == Screen.Guide) app.settings.update { it.copy(guideSeen = true) }
                         screen = Screen.Home
                     }
-                    BackHandler(screen != Screen.Home && screen != Screen.Welcome, home)
+                    BackHandler(screen != Screen.Home && screen != Screen.Welcome) { if (screen == Screen.Ways && !s.guideSeen) screen = Screen.Welcome else home() }
                     AnimatedContent(screen, transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(90)) }, label = "screen") {
                         when (it) {
                             Screen.Home -> HomeScreen { to -> screen = to }
                             Screen.Speech -> SpeechScreen(home)
                             Screen.Ai -> AiScreen(home)
                             Screen.Words -> WordsScreen(home)
-                            Screen.Bubble -> BubbleScreen(home)
-                            Screen.Welcome -> WelcomeScreen { screen = Screen.Guide }
+                            Screen.Bubble -> BubbleScreen({ screen = Screen.Ways }, home)
+                            Screen.Welcome -> WelcomeScreen { screen = Screen.Ways }
+                            Screen.Ways -> WaysScreen(first = !s.guideSeen) { if (s.guideSeen) home() else screen = Screen.Guide }
                             Screen.Guide -> GuideScreen(home)
                             Screen.About -> AboutScreen(home)
                         }

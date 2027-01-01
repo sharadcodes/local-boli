@@ -17,7 +17,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.Locale
 
-/** The app's few long-lived objects, shared by the screens and the accessibility service. */
+/** The app's few long-lived objects, shared by the screens, the button and the keyboard. */
 class App : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val settings by lazy { SettingsStore(this) { phoneLanguages(catalog.languages, phoneLocales()) } }
@@ -34,6 +34,9 @@ class App : Application() {
 
     /** Until when (elapsed real time) the bubble hides itself. */
     val snoozedUntil = MutableStateFlow(0L)
+
+    /** The speech keyboard is open, so the button is not needed. */
+    val keyboardOpen = MutableStateFlow(false)
 
     @Suppress("DEPRECATION") // the constants are; the callback is not
     override fun onTrimMemory(level: Int) {

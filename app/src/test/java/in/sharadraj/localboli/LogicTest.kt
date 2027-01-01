@@ -1,5 +1,7 @@
 package `in`.sharadraj.localboli
 
+import `in`.sharadraj.localboli.service.isPassword
+import `in`.sharadraj.localboli.service.landed
 import `in`.sharadraj.localboli.ai.AiClient
 import `in`.sharadraj.localboli.ai.AiConfig
 import `in`.sharadraj.localboli.ai.Prompts
@@ -37,6 +39,22 @@ class LogicTest {
         assertEquals("नमस्ते", f.message?.textFor("hi"))
         assertEquals("Hi", f.message?.textFor("fr"))
         assertEquals(null, UpdateFile.parse("""{"versionCode":1,"versionName":"0.0.1","message":null}""").message)
+    }
+
+    @Test fun `notices when text did not arrive`() {
+        assertTrue(landed("", "Hello there.", "Hello there."))
+        assertTrue(landed("Ok.", "Ok. Ok.", "Ok."))
+        assertTrue(landed("a", "a one\u00a0two  three", "one two\nthree"))
+        assertTrue(landed(null, "x".repeat(260) + " the very end of it", "the very end of it"))
+        assertFalse(landed("Ok.", "Ok.", "Ok.")) // it was there before
+        assertFalse(landed("", "", "Hello"))
+        assertFalse(landed("", "Hel", "Hello"))
+        assertFalse(landed("", null, "Hello"))
+    }
+
+    @Test fun `knows password fields`() {
+        for (type in listOf(0x81, 0x91, 0xe1, 0x12, 0x81 or 0x80000)) assertTrue(isPassword(type))
+        for (type in listOf(0, 0x1, 0x21, 0x2, 0x3)) assertFalse(isPassword(type))
     }
 
     @Test fun `removes fillers and repairs what is left`() {

@@ -50,7 +50,8 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
         bubble?.remove()
         bubble = Bubble(this, app.settings, this)
         connected.value = true
-        scope.launch { combine(app.settings.flow, app.snoozedUntil) { _, _ -> }.collect { bubble?.applySettings(); refresh() } }
+        running = this
+        scope.launch { combine(app.settings.flow, app.snoozedUntil, app.keyboardOpen) { _, _, _ -> }.collect { bubble?.applySettings(); refresh() } }
         // The service is the only part that is always there, so it is what notices new versions.
         scope.launch { while (true) { app.updates.checkIfDue(); delay(UPDATE_CHECK_MS) } }
     }
@@ -73,7 +74,7 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
         val s = app.settings.now
         val snooze = app.snoozedUntil.value - SystemClock.elapsedRealtime()
         if (snooze > 0) scope.launch { delay(snooze + 50); checkSoon() }
-        val visible = s.bubble && snooze <= 0 && (!s.bubbleOnlyWhenTyping || isTyping())
+        val visible = s.bubble && snooze <= 0 && !app.keyboardOpen.value && (!s.bubbleOnlyWhenTyping || isTyping())
         if (visible) b.show() else b.hide()
     }
 
@@ -81,11 +82,6 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
         val keyboard = windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
         val field = target.field()
         return if (field != null) keyboard && !field.isPassword else keyboard && Build.VERSION.SDK_INT >= 33 && inputMethod?.let { it.currentInputStarted && !isPassword(it.currentInputEditorInfo?.inputType ?: 0) } == true
-    }
-
-    private fun isPassword(type: Int): Boolean {
-        val variation = type and (android.text.InputType.TYPE_MASK_CLASS or android.text.InputType.TYPE_MASK_VARIATION)
-        return variation in setOf(0x81, 0x91, 0xe1, 0x12) // text, visible, web and number passwords
     }
 
     // --- the bubble ---
@@ -143,9 +139,10 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
     override fun currentApp() = frontApp
     override fun selection() = target.selection()
 
-    override fun insert(text: String) {
+    override suspend fun insert(text: String) {
         when (target.write(text)) {
             TextTarget.Result.Written -> bubble?.confirm()
+            TextTarget.Result.Unsure -> onMessage(say(R.string.copied_unsure))
             TextTarget.Result.Copied -> onMessage(say(R.string.copied))
             TextTarget.Result.Refused -> onMessage(say(R.string.no_passwords))
         }
@@ -177,6 +174,7 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
 
     override fun onUnbind(intent: Intent?): Boolean {
         connected.value = false
+        running = null
         dictation.cancel()
         bubble?.remove()
         bubble = null
@@ -185,6 +183,7 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
 
     override fun onDestroy() {
         connected.value = false
+        running = null
         bubble?.remove()
         scope.cancel()
         super.onDestroy()
@@ -195,6 +194,11 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
         private const val SNOOZE_MS = 10 * 60_000L
         /** How often to see whether the next check is due. */
         private const val UPDATE_CHECK_MS = 60 * 60_000L
+        private var running: BoliService? = null
+
+        /** Gives the accessibility permission back. Only the user can grant it again. */
+        fun turnOff() { running?.disableSelf() }
+
         private val connected = MutableStateFlow(false)
         val isConnected: StateFlow<Boolean> = connected
     }

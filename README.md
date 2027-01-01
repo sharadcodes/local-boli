@@ -34,7 +34,9 @@ letter of the word, with your voice coming out of it.
 
 **Writes**
 - Tap to start and finish, or hold the button like a walkie-talkie
+- Floating button, or a speech keyboard that needs no accessibility permission
 - Shows the words while you speak
+- Copies the text to the clipboard if an app does not accept it, so nothing you said is lost
 - Understands 73 languages with small packs, and tells yours apart by itself
 - Removes "um" and "uh", and turns "new line" into a new line
 
@@ -58,7 +60,15 @@ Everything beyond plain dictation is optional and can be switched off.
 
 1. Download `local-boli-arm64.apk` from the [latest release](https://github.com/sharadcodes/local-boli/releases/latest) and open it on your phone (Android 9 or later).
 2. Open Local Boli, check your languages and download the speech model. About 35 MB, once.
-3. Allow the microphone, then switch on Local Boli under Accessibility.
+3. Choose how you want to speak, and allow the microphone. Local Boli takes you to the right setting:
+
+<img src="docs/images/ways.png" alt="Choosing between the floating button and the speech keyboard" width="280">
+
+| | Floating button | Speech keyboard |
+| --- | --- | --- |
+| **Switch on** | Local Boli under Accessibility | Boli speech keyboard in Android's list of keyboards |
+| **Use** | Tap the button next to your keyboard | Tap the keyboard icon while you write, or the Quick Settings tile, and choose it. Your usual keyboard comes back afterwards |
+| **Good for** | The quickest way | Phones with banking apps that refuse accessibility services |
 
 **"Restricted setting"?** Android says this about apps from outside the Play Store. Open the phone's settings for the
 Local Boli app, tap **⋮** at the top right, choose **Allow restricted settings**, and try again.
@@ -84,7 +94,7 @@ ordinary phones. For more accuracy, or other languages, pick one of these from t
 - Sound is processed in memory and never stored or sent.
 - The internet is used for downloading models, and for AI rewriting if you turn it on. Then the text goes to the server you chose, and to nobody else.
 - Three times a day, the app reads [a small file](update.json) here on GitHub to see whether there is a new version. It sends no voice, no text and no user ID, but GitHub sees your IP address, as with any download. You can switch this off under About.
-- The accessibility service is how the button can appear over other apps and write into them. It looks at the field you are writing in, and leaves password fields alone.
+- The accessibility service is how the button can appear over other apps and write into them. It looks at the field you are writing in, and leaves password fields alone. The speech keyboard works without it.
 - History stays on the phone and can be switched off. API keys are stored encrypted.
 - No analytics, no ads, no account.
 

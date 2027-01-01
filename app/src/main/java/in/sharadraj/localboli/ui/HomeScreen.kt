@@ -11,7 +11,9 @@ import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+import android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS
 import android.text.format.DateUtils
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +45,7 @@ import `in`.sharadraj.localboli.R
 import `in`.sharadraj.localboli.Updates
 import `in`.sharadraj.localboli.data.Entry
 import `in`.sharadraj.localboli.data.Settings
+import `in`.sharadraj.localboli.data.Way
 import `in`.sharadraj.localboli.engine.DownloadState
 import `in`.sharadraj.localboli.ai.label
 import `in`.sharadraj.localboli.engine.megabytes
@@ -51,11 +55,15 @@ import kotlinx.coroutines.delay
 
 private fun Context.canRecord() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
+/** The speech keyboard is switched on in Android's list of keyboards. */
+fun Context.hasKeyboard() = getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName == packageName }
+
 @Composable
 fun HomeScreen(go: (Screen) -> Unit) {
     val (app, s) = rememberApp()
     val context = LocalContext.current
     var microphone by remember { mutableStateOf(context.canRecord()) }
+    var keyboard by remember { mutableStateOf(context.hasKeyboard()) }
     val service by BoliService.isConnected.collectAsState()
     val installed by app.models.installed.collectAsState()
     val downloads by app.models.downloads.collectAsState()
@@ -63,11 +71,12 @@ fun HomeScreen(go: (Screen) -> Unit) {
     val snoozed by app.snoozedUntil.collectAsState()
     val newer by app.updates.newer.collectAsState()
     val missing = missingDownloads(app, s, installed)
-    val ready = microphone && service && missing.isEmpty()
+    val wayOn = if (s.way == Way.Button) service else keyboard
+    val ready = microphone && wayOn && missing.isEmpty()
 
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { microphone = context.canRecord() }
-    // the permission can also change in Android's settings
-    LaunchedEffect(Unit) { while (true) { microphone = context.canRecord(); delay(1000) } }
+    // both can also change in Android's settings
+    LaunchedEffect(Unit) { while (true) { microphone = context.canRecord(); keyboard = context.hasKeyboard(); delay(1000) } }
 
     Page("Local Boli", null) {
         if (!microphone) item {
@@ -75,7 +84,10 @@ fun HomeScreen(go: (Screen) -> Unit) {
                 if (Build.VERSION.SDK_INT >= 33) ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)) else ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
             }
         }
-        else if (!service) item { ServiceStep(context) }
+        else if (!wayOn) {
+            item { if (s.way == Way.Button) ServiceStep(context) else KeyboardStep(context) }
+            item { TextButton({ go(Screen.Ways) }, Modifier.fillMaxWidth()) { Text(tr(R.string.other_way)) } }
+        }
         if (missing.isNotEmpty()) item {
             val running = missing.mapNotNull { downloads[it.file] as? DownloadState.Running }
             Step(
@@ -91,7 +103,7 @@ fun HomeScreen(go: (Screen) -> Unit) {
         if (ready) newer?.let { version ->
             item { Step(tr(R.string.update_title, version), tr(R.string.update_text), tr(R.string.update_get)) { context.open(Updates.RELEASES) } }
         }
-        if (ready) item { TryIt() }
+        if (ready) item { TryIt(s.way == Way.Button) }
         if (!s.thanked) usage(history).let { (words, saved) ->
             if (words >= THANKS_AFTER_WORDS && saved > 0) item { ThanksCard(words, saved) { app.settings.update { it.copy(thanked = true) } } }
         }
@@ -100,7 +112,7 @@ fun HomeScreen(go: (Screen) -> Unit) {
                 LinkRow(tr(R.string.languages_models), s.languages.map { localName(it) }.joinToString(", ") + " · " + modelName(app, s)) { go(Screen.Speech) }
                 LinkRow(tr(R.string.ai_rewriting), if (s.ai.ready) s.ai.styleFor("")?.label(context) ?: tr(R.string.on_no_style) else tr(R.string.off)) { go(Screen.Ai) }
                 LinkRow(tr(R.string.dictionary_snippets), tr(R.string.dictionary_counts, s.dictionary.size, s.snippets.size)) { go(Screen.Words) }
-                LinkRow(tr(R.string.button_look), if (s.bubble) tr(R.string.button_on) else tr(R.string.button_off)) { go(Screen.Bubble) }
+                LinkRow(tr(R.string.button_look), if (s.way == Way.Keyboard) tr(R.string.keyboard_name) else if (s.bubble) tr(R.string.button_on) else tr(R.string.button_off)) { go(Screen.Bubble) }
                 LinkRow(tr(R.string.how_it_works), tr(R.string.how_it_works_text)) { go(Screen.Guide) }
             }
         }
@@ -169,13 +181,20 @@ private fun ServiceStep(context: Context) {
 }
 
 @Composable
-private fun TryIt() {
+private fun KeyboardStep(context: Context) =
+    Step(tr(R.string.turn_on_keyboard), tr(R.string.turn_on_keyboard_text), tr(R.string.open_keyboards)) { context.startActivity(Intent(ACTION_INPUT_METHOD_SETTINGS)) }
+
+/** [button]: the floating button is on; otherwise the speech keyboard is what there is to try. */
+@Composable
+private fun TryIt(button: Boolean) {
+    val context = LocalContext.current
     var text by rememberSaveable { mutableStateOf("") }
     Card {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(tr(R.string.try_it), style = MaterialTheme.typography.titleMedium)
-            Text(tr(R.string.try_it_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr(if (button) R.string.try_it_text else R.string.try_keyboard_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text(tr(R.string.words_here)) }, minLines = 2, shape = RoundedCornerShape(14.dp))
+            if (!button) OutlinedButton({ context.getSystemService(InputMethodManager::class.java).showInputMethodPicker() }) { Text(tr(R.string.choose_keyboard)) }
         }
     }
 }

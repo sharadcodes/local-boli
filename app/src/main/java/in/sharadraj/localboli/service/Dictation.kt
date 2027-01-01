@@ -34,7 +34,7 @@ class Dictation(private val app: App, private val scope: CoroutineScope, private
         fun currentApp(): String
         /** Text the user has selected, "" for none. */
         fun selection(): String
-        fun insert(text: String)
+        suspend fun insert(text: String)
     }
 
     var phase = Phase.Idle

@@ -1,5 +1,12 @@
 package `in`.sharadraj.localboli.ui
 
+import androidx.compose.runtime.remember
+import `in`.sharadraj.localboli.data.Way
+import `in`.sharadraj.localboli.data.BubbleFill
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.scale
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.animation.Crossfade
 import android.animation.ValueAnimator
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -61,7 +68,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** One moment of a guide picture. */
-private class Frame(
+internal data class Frame(
     val field: String = "",
     val mode: Mode = Mode.Waiting,
     /** 0 is the left edge, 1 the right. */
@@ -70,14 +77,19 @@ private class Frame(
     val pressed: Boolean = false,
     val target: Boolean = false,
     val note: String? = null,
+    /** The speech keyboard is open instead of the usual one. */
+    val panel: Boolean = false,
+    val button: Boolean = true,
+    /** The finger is on the keyboard icon below the keyboard. */
+    val switching: Boolean = false,
 )
 
-private enum class Mode { Waiting, Listening, Held, Working }
+internal enum class Mode { Waiting, Listening, Held, Working }
 
 /** [picture] gets the time from 0 to 1, over and over. */
 private class GuidePage(val title: Int, val text: Int, val picture: Picture)
 
-private typealias Picture = (time: Float, say: (Int) -> String) -> Frame
+internal typealias Picture = (time: Float, say: (Int) -> String) -> Frame
 
 /** The first words of [text] while the time runs from [from] to [to]. */
 private fun spoken(text: String, t: Float, from: Float, to: Float): String {
@@ -85,16 +97,36 @@ private fun spoken(text: String, t: Float, from: Float, to: Float): String {
     return words.take((words.size * ((t - from) / (to - from)).coerceIn(0f, 1f)).roundToInt()).joinToString(" ")
 }
 
+internal val buttonPicture: Picture = { t, say ->
+    val text = say(R.string.demo_way)
+    when {
+        t < 0.16f -> Frame(pressed = t > 0.1f)
+        t < 0.66f -> Frame(mode = Mode.Listening, note = spoken(text, t, 0.2f, 0.55f), pressed = t > 0.61f)
+        t < 0.74f -> Frame(mode = Mode.Working)
+        else -> Frame(field = text)
+    }
+}
+
+internal val keyboardPicture: Picture = { t, say ->
+    val text = say(R.string.demo_way)
+    when {
+        t < 0.16f -> Frame(button = false, switching = t > 0.07f)
+        t < 0.28f -> Frame(button = false, panel = true, pressed = t > 0.22f)
+        t < 0.68f -> Frame(button = false, panel = true, mode = Mode.Listening, note = spoken(text, t, 0.3f, 0.58f), pressed = t > 0.63f)
+        t < 0.76f -> Frame(button = false, panel = true, mode = Mode.Working)
+        else -> Frame(button = false, field = text)
+    }
+}
+
+/** The same moments for someone who uses the speech keyboard. */
+private fun onKeyboard(picture: Picture): Picture = { t, say -> picture(t, say).let { it.copy(button = false, panel = it.mode != Mode.Waiting || it.field.isEmpty()) } }
+
+private fun pagesFor(way: Way) = if (way == Way.Button) pages else
+    listOf(GuidePage(R.string.guide1_keyboard, R.string.guide1_keyboard_text, keyboardPicture)) +
+        pages.filter { it.title != R.string.guide1 && it.title != R.string.guide3 }.map { GuidePage(it.title, it.text, onKeyboard(it.picture)) }
+
 private val pages = listOf(
-    GuidePage(R.string.guide1, R.string.guide1_text) { t, say ->
-        val text = say(R.string.demo_way)
-        when {
-            t < 0.16f -> Frame(pressed = t > 0.1f)
-            t < 0.66f -> Frame(mode = Mode.Listening, note = spoken(text, t, 0.2f, 0.55f), pressed = t > 0.61f)
-            t < 0.74f -> Frame(mode = Mode.Working)
-            else -> Frame(field = text)
-        }
-    },
+    GuidePage(R.string.guide1, R.string.guide1_text, buttonPicture),
     GuidePage(R.string.guide2, R.string.guide2_text) { t, say ->
         val text = say(R.string.demo_yes)
         when {
@@ -140,6 +172,8 @@ private val pages = listOf(
 /** A tour of pictures that are drawn live, with the button exactly as the user has set it up. */
 @Composable
 fun GuideScreen(done: () -> Unit) {
+    val way = rememberApp().second.way
+    val pages = remember(way) { pagesFor(way) }
     val pager = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     val last = pager.currentPage == pages.lastIndex
@@ -176,8 +210,9 @@ private fun Bars(count: Int, current: Int) {
     }
 }
 
+/** A phone that acts out [picture]. It is laid out at its full size and then drawn at [scale]. */
 @Composable
-private fun Phone(picture: Picture, running: Boolean) {
+internal fun Phone(picture: Picture, running: Boolean, scale: Float = 1f) {
     // Someone who has turned animations off gets the moment that explains the most.
     val t = if (running && ValueAnimator.areAnimatorsEnabled()) {
         val time by rememberInfiniteTransition(label = "guide").animateFloat(0f, 1f, infiniteRepeatable(tween(7000, easing = LinearEasing)), label = "time")
@@ -187,7 +222,7 @@ private fun Phone(picture: Picture, running: Boolean) {
     val f = picture(t, context::getString)
     val c = MaterialTheme.colorScheme
     val body = RoundedCornerShape(30.dp)
-    Box(Modifier.size(250.dp, 340.dp).clip(body).background(c.surfaceContainer).border(3.dp, c.onSurface, body).clearAndSetSemantics { }) {
+    Box(Modifier.size(250.dp * scale, 340.dp * scale).requiredSize(250.dp, 340.dp).scale(scale).clip(body).background(c.surfaceContainer).border(3.dp, c.onSurface, body).clearAndSetSemantics { }) {
         Column(Modifier.fillMaxSize().padding(14.dp)) {
             Line(110, 26, c.surfaceContainerHighest)
             Spacer(Modifier.height(8.dp))
@@ -197,12 +232,12 @@ private fun Phone(picture: Picture, running: Boolean) {
                 Text(f.field.ifEmpty { tr(R.string.demo_message) }, color = if (f.field.isEmpty()) c.outline else c.onSurface, fontSize = 14.sp, lineHeight = 19.sp)
             }
             Spacer(Modifier.height(10.dp))
-            Keyboard()
+            Crossfade(f.panel, label = "keyboard") { if (it) Panel(f, t) else Keyboard(f.switching) }
         }
         if (f.target) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).size(58.dp).background(Color(0xE614171C), CircleShape), contentAlignment = Alignment.Center) {
             Text(tr(R.string.hide_10), color = Color.White, fontSize = 10.sp, lineHeight = 12.sp, textAlign = TextAlign.Center)
         }
-        Button(f, t, Modifier.align(BiasAlignment(f.x * 2 - 1, 1f)).padding(bottom = 184.dp))
+        if (f.button) Button(f, t, Modifier.align(BiasAlignment(f.x * 2 - 1, 1f)).padding(bottom = 184.dp))
     }
 }
 
@@ -210,13 +245,59 @@ private fun Phone(picture: Picture, running: Boolean) {
 private fun Line(width: Int, height: Int, color: Color) = Box(Modifier.size(width.dp, height.dp).background(color, RoundedCornerShape(12.dp)))
 
 @Composable
-private fun Keyboard() {
+private fun Keyboard(switching: Boolean) {
     val key = MaterialTheme.colorScheme.surfaceContainerHighest
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         for (n in listOf(10, 9, 7)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(n) { Box(Modifier.size(17.dp, 21.dp).background(key, RoundedCornerShape(5.dp))) } }
-        Box(Modifier.size(110.dp, 19.dp).background(key, RoundedCornerShape(6.dp)))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(110.dp, 19.dp).background(key, RoundedCornerShape(6.dp)))
+            Box(Modifier.align(Alignment.CenterEnd), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_keyboard), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (switching) Finger()
+            }
+        }
     }
 }
+
+@Composable
+private fun Finger() = Box(Modifier.offset(6.dp, 8.dp).requiredSize(30.dp).background(Color(0x66808080), CircleShape).border(1.5.dp, Color.White, CircleShape))
+
+/** The speech keyboard, as tall as the usual one so that nothing jumps. */
+@Composable
+private fun Panel(f: Frame, t: Float) {
+    val s = rememberApp().second
+    val look = Look.of(s, LocalContext.current)
+    val coloured = s.bubbleFill == BubbleFill.Colour
+    val fill = Color(if (coloured) look.background else look.button)
+    val sign = Color(if (coloured) look.content else look.onButton)
+    val ink = MaterialTheme.colorScheme.onSurface
+    Column(Modifier.fillMaxWidth().height(103.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp)), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
+            Text(f.note.orEmpty(), color = ink, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2, textAlign = TextAlign.Center)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(f.style.orEmpty(), Modifier.weight(1f), color = ink, fontSize = 12.sp, maxLines = 1, textAlign = TextAlign.Center)
+            Box(Modifier.size(56.dp).background(fill, RoundedCornerShape((s.bubbleShape.corner * 100).roundToInt())), contentAlignment = Alignment.Center) {
+                if (f.mode == Mode.Working) Working(sign, t)
+                else Icon(painterResource(if (f.mode == Mode.Listening) R.drawable.ic_check else look.icon), null, Modifier.size(if (f.mode == Mode.Listening) 24.dp else (56 * (1 - 2 * look.inset)).dp), tint = sign)
+                if (f.pressed) Finger()
+            }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (f.mode == Mode.Listening || f.mode == Mode.Held) Sound(ink, t) }
+        }
+    }
+}
+
+@Composable
+private fun Sound(color: Color, t: Float, modifier: Modifier = Modifier) = Canvas(modifier.size(42.dp, 26.dp)) {
+    repeat(7) { i ->
+        val h = size.height / 2 * (0.2f + 0.75f * abs(sin(t * 60 + i * 1.7f) * sin(t * 23 + i)))
+        val x = size.width * (i + 0.5f) / 7
+        drawLine(color, Offset(x, size.height / 2 - h), Offset(x, size.height / 2 + h), 3.dp.toPx(), StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun Working(color: Color, t: Float) = Canvas(Modifier.size(20.dp)) { drawArc(color, t * 5000 % 360, 100f, false, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round)) }
 
 @Composable
 private fun Button(f: Frame, t: Float, modifier: Modifier) {
@@ -231,20 +312,14 @@ private fun Button(f: Frame, t: Float, modifier: Modifier) {
         )
         Row(Modifier.background(Color(look.background), RoundedCornerShape((44 * s.bubbleShape.corner).dp)), verticalAlignment = Alignment.CenterVertically) {
             if (f.mode == Mode.Listening) Icon(painterResource(R.drawable.ic_close), null, Modifier.padding(start = 12.dp).size(16.dp), tint = content)
-            if (f.mode == Mode.Listening || f.mode == Mode.Held) Canvas(Modifier.padding(horizontal = 10.dp).size(42.dp, 26.dp)) {
-                repeat(7) { i ->
-                    val h = size.height / 2 * (0.2f + 0.75f * abs(sin(t * 60 + i * 1.7f) * sin(t * 23 + i)))
-                    val x = size.width * (i + 0.5f) / 7
-                    drawLine(content, Offset(x, size.height / 2 - h), Offset(x, size.height / 2 + h), 3.dp.toPx(), StrokeCap.Round)
-                }
-            }
+            if (f.mode == Mode.Listening || f.mode == Mode.Held) Sound(content, t, Modifier.padding(horizontal = 10.dp))
             if (f.style != null) Text(f.style, Modifier.padding(start = if (f.mode == Mode.Listening) 0.dp else 12.dp, end = 6.dp), color = content, fontSize = 12.sp)
             val on = f.mode == Mode.Listening || f.mode == Mode.Held
             Box(Modifier.size(44.dp).background(if (on) Color(look.button) else Color.Transparent, shape), contentAlignment = Alignment.Center) {
-                if (f.mode == Mode.Working) Canvas(Modifier.size(20.dp)) { drawArc(content, t * 5000 % 360, 100f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(2.5.dp.toPx(), cap = StrokeCap.Round)) }
+                if (f.mode == Mode.Working) Working(content, t)
                 else Icon(painterResource(if (f.mode == Mode.Listening) R.drawable.ic_check else look.icon), null, Modifier.size(if (f.mode == Mode.Listening) 20.dp else (44 * (1 - 2 * look.inset)).dp), tint = if (on) Color(look.onButton) else content)
                 // the finger
-                if (f.pressed) Box(Modifier.offset(6.dp, 8.dp).size(30.dp).background(Color(0x66808080), CircleShape).border(1.5.dp, Color.White, CircleShape))
+                if (f.pressed) Finger()
             }
         }
         if (f.mode == Mode.Waiting) Spacer(Modifier.width(1.dp))
