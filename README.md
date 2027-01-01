@@ -11,14 +11,15 @@
 
 <a href="https://github.com/sharadcodes/local-boli/releases/latest/download/local-boli-arm64.apk"><img src="docs/images/button-download.svg" alt="Download for Android"></a>
 
-[What it does](#what-it-does) · [How to install](#install) · [Models](#choose-your-model) · [Privacy](#privacy) · [All releases](https://github.com/sharadcodes/local-boli/releases)
+[Features](#what-it-does) · [Install](#install) · [Keyboard](#the-boli-keyboard) · [AI](#writing-with-ai) · [Models](#choose-your-model) · [Privacy](#privacy) · [All releases](https://github.com/sharadcodes/local-boli/releases)
 
-<img src="docs/images/welcome.png" alt="Choosing your languages at the start" width="24%"> <img src="docs/images/guide.png" alt="The tour in the app" width="24%"> <img src="docs/images/look.png" alt="Making the button your own, in dark mode" width="24%"> <img src="docs/images/hindi.png" alt="The app in Hindi" width="24%">
+<img src="docs/images/hero.png" alt="Say it. It’s written. Two phones: one with the floating button listening next to a keyboard, one with the Boli keyboard" width="100%">
 
 </div>
 
-A small button floats next to your keyboard. Tap it, say what you want to write, tap again. The text appears where your
-cursor is, in WhatsApp, Gmail, your browser or your notes.
+Tap, say what you want to write, and the text appears where your cursor is: in WhatsApp, Gmail, your browser or your
+notes. Use the **floating button** next to the keyboard you have, or the **Boli keyboard**, where you type and talk in one
+place.
 
 The usual dictation apps send your voice to a server and ask for an account. Local Boli does the listening on the phone.
 It works in airplane mode, and it is free.
@@ -32,30 +33,35 @@ letter of the word, with your voice coming out of it.
 
 ## What it does
 
-**Writes**
-- Tap to start and finish, or hold the button like a walkie-talkie
-- Floating button next to your own keyboard, or a whole keyboard with a microphone that needs no accessibility permission
-- Shows the words while you speak
-- Copies the text to the clipboard if an app does not accept it, so nothing you said is lost
-- Understands 73 languages with small packs, and tells yours apart by itself
-- Removes "um" and "uh", and turns "new line" into a new line
+<div align="center">
 
-**Learns your words**
-- Dictionary for names and terms
-- Snippets: say "my address" and get the whole address
+<img src="docs/images/feature-speak.png" alt="Just talk. Tap, speak, done. It works in airplane mode" width="49%"> <img src="docs/images/feature-ai.png" alt="Say it better. AI fixes, rewrites or translates, even offline" width="49%">
+<img src="docs/images/feature-correct.png" alt="Types what you meant. Auto-correct and next words, without the internet" width="49%"> <img src="docs/images/feature-hinglish.png" alt="Hinglish, sorted. Type kaise ho bhai and get कैसे हो भाई" width="49%">
+<img src="docs/images/feature-glide.png" alt="Glide to write. Slide through the letters in one line" width="49%"> <img src="docs/images/feature-emoji.png" alt="The right emoji. Search by name, in your language too" width="49%">
+<img src="docs/images/feature-clips.png" alt="Copy now, paste later. A clipboard that forgets after an hour, if you switch it on" width="49%"> <img src="docs/images/feature-themes.png" alt="Looks like you. Seven themes, one from your wallpaper" width="49%">
 
-**Writes with AI, if you want it to**
-- Runs on the phone itself, without internet, or with any OpenAI-compatible server: OpenAI, Groq, OpenRouter, Gemini, or Ollama on your own computer
-- Corrects, rewrites and translates what you say or type, or writes something new from a few words
-- Styles such as Clean up, Professional, Email, Shorter and Hinglish, plus your own
-- Remembers the style for each app
-- Select text and say how to change it
+</div>
 
-**Looks the way you like**
-- Size, colour, shape, icon and transparency of the button
-- Light and dark, in English, हिन्दी, Español, Português, Français, Deutsch and Русский
+**And the things you notice later**
+
+| | |
+| --- | --- |
+| 🗣️ **73 languages** | With small packs, and it tells yours apart by itself |
+| ✂️ **No "um"** | Fillers are removed, and "new line" becomes a new line |
+| 📖 **Your words** | A dictionary for names and terms, and snippets: say "my address", get the whole address |
+| 🎭 **Styles** | Clean up, Professional, Email, Shorter, Hinglish or your own, remembered for each app |
+| 🛟 **Nothing gets lost** | If an app does not accept the text, it is on your clipboard |
+| ⌫ **Delete whole words** | Slide left from the delete key. One tap brings them back |
+| 🎨 **A button of your own** | Its size, color, shape, icon and transparency |
+| 🌍 **Seven app languages** | English, हिन्दी, Español, Português, Français, Deutsch and Русский, light and dark |
 
 Everything beyond plain dictation is optional and can be switched off.
+
+<div align="center">
+
+<img src="docs/images/welcome.png" alt="Choosing your languages at the start" width="24%"> <img src="docs/images/guide.png" alt="The tour in the app" width="24%"> <img src="docs/images/look.png" alt="Making the button your own, in dark mode" width="24%"> <img src="docs/images/hindi.png" alt="The app in Hindi" width="24%">
+
+</div>
 
 ## Install
 
@@ -71,9 +77,14 @@ Everything beyond plain dictation is optional and can be switched off.
 | **Use** | Tap the button next to your keyboard | Type as usual, and tap the microphone when you would rather talk |
 | **Good for** | Keeping the keyboard you have | Phones with banking apps that refuse accessibility services |
 
+**"Restricted setting"?** Android says this about apps from outside the Play Store. Open the phone's settings for the
+Local Boli app, tap **⋮** at the top right, choose **Allow restricted settings**, and try again.
+
+## The Boli keyboard
+
 <img src="docs/images/keyboard.png" alt="The Boli keyboard with its letters, and while it listens" width="640">
 
-The keyboard has layouts for English, Hindi (InScript), Spanish, Portuguese, French, German and Russian, numbers, signs
+Choose it under **Keyboard** in the app. It has layouts for English, Hindi (InScript), Spanish, Portuguese, French, German and Russian, numbers, signs
 and emoji, and helps you type without the internet.
 
 - **Glide** from letter to letter to write a word in one line. Other words you may have meant appear above the keys.
@@ -91,7 +102,7 @@ strengths, in the app.
 
 <img src="docs/images/themes.png" alt="The Boli keyboard in six themes" width="640">
 
-### Writing with AI
+## Writing with AI
 
 Tap **✨** above the keys. If there is a text in the field, choose what to do with it. If the field is empty, type or say
 what AI should write. Nothing changes until you have seen the result and accepted it, and then you can still undo it.
@@ -107,9 +118,6 @@ Switch it on under **AI writing** in the app, and choose where it should run:
 | **Good for** | Messages and short texts, anywhere | Long texts, and the best quality |
 
 AI makes mistakes, and the small models for phones make more of them. Read the result before you use it.
-
-**"Restricted setting"?** Android says this about apps from outside the Play Store. Open the phone's settings for the
-Local Boli app, tap **⋮** at the top right, choose **Allow restricted settings**, and try again.
 
 ## Choose your model
 

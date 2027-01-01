@@ -276,7 +276,7 @@
     <string name="ways_text">Les deux écrivent là où se trouve le curseur. Vous pourrez changer plus tard.</string>
     <string name="keyboard_good1">Sans autorisation d\'accessibilité</string>
     <string name="keyboard_good2">Lettres, chiffres, émojis et micro au même endroit</string>
-    <string name="keyboard_but">Il remplace votre clavier habituel. La correction automatique n\'existe pas encore.</string>
+    <string name="keyboard_but">Il remplace votre clavier habituel.</string>
     <string name="other_keyboard">Autre clavier</string>
     <string name="try_keyboard_text">Touchez le champ et écrivez, ou touchez le micro et parlez. Maintenez la barre d\'espace pour choisir un autre clavier.</string>
     <string name="turn_on_keyboard">Activez le clavier Boli</string>

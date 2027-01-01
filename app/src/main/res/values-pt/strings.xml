@@ -276,7 +276,7 @@
     <string name="ways_text">Os dois escrevem onde está o cursor. Você pode mudar depois.</string>
     <string name="keyboard_good1">Sem permissão de acessibilidade</string>
     <string name="keyboard_good2">Letras, números, emojis e microfone num só lugar</string>
-    <string name="keyboard_but">Substitui seu teclado de sempre. Ainda não tem correção automática.</string>
+    <string name="keyboard_but">Substitui seu teclado de sempre.</string>
     <string name="other_keyboard">Outro teclado</string>
     <string name="try_keyboard_text">Toque no campo e digite, ou toque no microfone e fale. Segure a barra de espaço para escolher outro teclado.</string>
     <string name="turn_on_keyboard">Ative o teclado Boli</string>

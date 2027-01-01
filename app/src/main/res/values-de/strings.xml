@@ -276,7 +276,7 @@
     <string name="ways_text">Beide schreiben dort, wo dein Cursor steht. Du kannst es später ändern.</string>
     <string name="keyboard_good1">Keine Berechtigung für Bedienungshilfen</string>
     <string name="keyboard_good2">Buchstaben, Zahlen, Emojis und Mikrofon an einem Ort</string>
-    <string name="keyboard_but">Sie ersetzt deine übliche Tastatur. Automatische Korrektur gibt es noch nicht.</string>
+    <string name="keyboard_but">Sie ersetzt deine übliche Tastatur.</string>
     <string name="other_keyboard">Andere Tastatur</string>
     <string name="try_keyboard_text">Tippe auf das Feld und schreibe, oder tippe auf das Mikrofon und sprich. Halte die Leertaste, um eine andere Tastatur zu wählen.</string>
     <string name="turn_on_keyboard">Boli-Tastatur einschalten</string>
