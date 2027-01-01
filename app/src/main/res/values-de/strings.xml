@@ -263,7 +263,7 @@
     <string name="way_button">Schwebender Knopf</string>
     <string name="go_back">Danach zurückwechseln</string>
     <string name="go_back_text">Kehrt zu deiner üblichen Tastatur zurück, sobald der Text geschrieben ist</string>
-    <string name="tile">Mit einem Tippen wechseln</string>
+    <string name="tile">Als Kachel in den Schnelleinstellungen</string>
     <string name="tile_add">Fügt den Schnelleinstellungen eine Kachel hinzu, die die Tastaturliste öffnet</string>
     <string name="tile_by_hand">Öffne die Schnelleinstellungen, tippe auf den Stift und füge die Kachel Tastatur wählen hinzu</string>
     <string name="copied_unsure">Text fehlt? Er ist kopiert, füge ihn einfach ein.</string>
@@ -279,16 +279,26 @@
     <string name="button_but">Braucht die Bedienungshilfen. Manche Banking-Apps öffnen sich dann nicht.</string>
     <string name="keyboard_good1">Keine Bedienungshilfen nötig</string>
     <string name="keyboard_good2">Deine übliche Tastatur kommt von selbst zurück</string>
-    <string name="keyboard_but">Du wechselst jedes Mal zu ihr, über das Tastatursymbol oder eine Kachel.</string>
     <string name="way_use_button">Schwebenden Knopf nutzen</string>
     <string name="way_use_keyboard">Sprachtastatur nutzen</string>
     <string name="other_way">Anders sprechen</string>
     <string name="turn_on_keyboard">Schalte die Sprachtastatur ein</string>
     <string name="turn_on_keyboard_text">Schalte die Boli-Sprachtastatur in Androids Liste ein. Android warnt bei jeder neuen Tastatur. Diese hat keine Tasten zum Tippen, und was du sagst, bleibt auf dem Handy, solange du die KI nicht einschaltest.</string>
     <string name="guide1_keyboard">Wechseln. Sprechen. Fertig.</string>
-    <string name="guide1_keyboard_text">Tippe beim Schreiben auf das Tastatursymbol und wähle die Boli-Sprachtastatur. Tippe auf das Mikrofon, sprich und tippe auf den Haken. Deine Worte stehen da, und deine übliche Tastatur kommt zurück.</string>
     <string name="dictionary_snippets">Worte und Aufräumen</string>
     <string name="clean_up">Aufräumen</string>
     <string name="app_settings">App-Einstellungen</string>
     <string name="app_settings_text">Sprache, hell oder dunkel, Verlauf, Updates</string>
+    <string name="keyboard_but">Du wechselst jedes Mal zu ihr, über eine Benachrichtigung, eine Kachel oder einen kleinen schwebenden Knopf.</string>
+    <string name="guide1_keyboard_text">Tippe beim Schreiben auf das Tastatursymbol oder die Benachrichtigung von Local Boli und wähle die Boli-Sprachtastatur. Tippe auf das Mikrofon, sprich und tippe auf den Haken. Deine Worte stehen da, und deine übliche Tastatur kommt zurück.</string>
+    <string name="switch_section">Aus jeder App zu ihr wechseln</string>
+    <string name="switch_title">Sprechen statt tippen</string>
+    <string name="switch_text">Tippe und wähle die Boli-Sprachtastatur</string>
+    <string name="switch_notification">In den Benachrichtigungen</string>
+    <string name="switch_notification_text">Eine stille Benachrichtigung, die die Tastaturliste öffnet</string>
+    <string name="switch_floating">Als schwebender Knopf</string>
+    <string name="switch_floating_text">Bleibt über jeder App. Braucht die Berechtigung, über anderen Apps zu erscheinen, die manche Banking-Apps nicht akzeptieren.</string>
+    <string name="switch_offer">In WhatsApp oder anderswo: von oben nach unten wischen und auf die Benachrichtigung von Local Boli tippen. Eine Kachel kann dasselbe.</string>
+    <string name="tile_button">Kachel hinzufügen</string>
+    <string name="switch_ways">Weitere Wege</string>
 </resources>

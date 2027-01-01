@@ -263,7 +263,7 @@
     <string name="way_button">तैरता बटन</string>
     <string name="go_back">बाद में वापस जाएँ</string>
     <string name="go_back_text">टेक्स्ट लिखने के बाद आपका आम कीबोर्ड वापस आ जाता है</string>
-    <string name="tile">एक टैप में बदलें</string>
+    <string name="tile">क्विक सेटिंग्स टाइल के रूप में</string>
     <string name="tile_add">क्विक सेटिंग्स में एक टाइल जोड़ता है, जो कीबोर्ड सूची खोलती है</string>
     <string name="tile_by_hand">क्विक सेटिंग्स नीचे खींचें, पेंसिल टैप करें और \"कीबोर्ड चुनें\" टाइल जोड़ें</string>
     <string name="copied_unsure">टेक्स्ट नहीं दिखा? वह कॉपी हो गया है, बस पेस्ट करें।</string>
@@ -279,16 +279,26 @@
     <string name="button_but">एक्सेसिबिलिटी की अनुमति चाहिए। इसके चालू रहने पर कुछ बैंकिंग ऐप नहीं खुलते।</string>
     <string name="keyboard_good1">एक्सेसिबिलिटी की अनुमति नहीं चाहिए</string>
     <string name="keyboard_good2">आपका आम कीबोर्ड अपने आप लौट आता है</string>
-    <string name="keyboard_but">हर बार कीबोर्ड आइकन या क्विक सेटिंग्स टाइल से इस पर आना होता है।</string>
     <string name="way_use_button">तैरता बटन इस्तेमाल करें</string>
     <string name="way_use_keyboard">वॉइस कीबोर्ड इस्तेमाल करें</string>
     <string name="other_way">बोलने का दूसरा तरीका चुनें</string>
     <string name="turn_on_keyboard">वॉइस कीबोर्ड चालू करें</string>
     <string name="turn_on_keyboard_text">Android की सूची में बोली वॉइस कीबोर्ड चालू करें। Android हर नए कीबोर्ड पर चेतावनी दिखाता है। इसमें टाइप करने के बटन ही नहीं हैं, और जब तक आप AI चालू न करें, आपकी बात फ़ोन में ही रहती है।</string>
     <string name="guide1_keyboard">बदलें। बोलें। हो गया।</string>
-    <string name="guide1_keyboard_text">लिखते समय कीबोर्ड आइकन टैप करके बोली वॉइस कीबोर्ड चुनें। माइक टैप करें, बोलें और सही का निशान टैप करें। आपके शब्द लिख जाते हैं और आपका आम कीबोर्ड लौट आता है।</string>
     <string name="dictionary_snippets">शब्द और सफ़ाई</string>
     <string name="clean_up">सफ़ाई</string>
     <string name="app_settings">ऐप सेटिंग्स</string>
     <string name="app_settings_text">भाषा, लाइट या डार्क, इतिहास, अपडेट</string>
+    <string name="keyboard_but">हर बार नोटिफ़िकेशन, क्विक सेटिंग्स टाइल या छोटे तैरते बटन से इस पर आना होता है।</string>
+    <string name="guide1_keyboard_text">लिखते समय कीबोर्ड आइकन या Local Boli का नोटिफ़िकेशन टैप करके बोली वॉइस कीबोर्ड चुनें। माइक टैप करें, बोलें और सही का निशान टैप करें। आपके शब्द लिख जाते हैं और आपका आम कीबोर्ड लौट आता है।</string>
+    <string name="switch_section">किसी भी ऐप से इस पर आएँ</string>
+    <string name="switch_title">टाइप करने के बजाय बोलें</string>
+    <string name="switch_text">टैप करके बोली वॉइस कीबोर्ड चुनें</string>
+    <string name="switch_notification">नोटिफ़िकेशन में</string>
+    <string name="switch_notification_text">बिना आवाज़ का नोटिफ़िकेशन, जो कीबोर्ड सूची खोलता है</string>
+    <string name="switch_floating">तैरते बटन के रूप में</string>
+    <string name="switch_floating_text">हर ऐप के ऊपर रहता है। दूसरे ऐप के ऊपर दिखने की अनुमति चाहिए, जिसे कुछ बैंकिंग ऐप स्वीकार नहीं करते।</string>
+    <string name="switch_offer">WhatsApp या कहीं भी: ऊपर से नीचे खींचें और Local Boli का नोटिफ़िकेशन टैप करें। क्विक सेटिंग्स टाइल भी यही करती है।</string>
+    <string name="tile_button">टाइल जोड़ें</string>
+    <string name="switch_ways">और तरीके</string>
 </resources>

@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import `in`.sharadraj.localboli.app
 import `in`.sharadraj.localboli.localized
+import `in`.sharadraj.localboli.service.KeyboardSwitch
 
 enum class Screen { Home, Speech, Ai, Words, Speaking, Settings, Welcome, Ways, Guide, About }
 
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         app.updates.checkIfDue()
+        KeyboardSwitch.sync(this) // the keyboard or a permission may just have been switched on
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +49,7 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     val (app, s) = rememberApp()
                     var screen by rememberSaveable { mutableStateOf(if (s.guideSeen) Screen.Home else Screen.Welcome) }
+                    LaunchedEffect(s.way, s.switchNotification, s.switchFloating) { KeyboardSwitch.sync(app) }
                     var waysFrom by rememberSaveable { mutableStateOf(Screen.Home) }
                     val home = {
                         if (screen == Screen.Guide) app.settings.update { it.copy(guideSeen = true) }

@@ -263,7 +263,7 @@
     <string name="way_button">Плавающая кнопка</string>
     <string name="go_back">Возвращаться после диктовки</string>
     <string name="go_back_text">Возвращает вашу обычную клавиатуру, когда текст написан</string>
-    <string name="tile">Переключение одним касанием</string>
+    <string name="tile">Плиткой быстрых настроек</string>
     <string name="tile_add">Добавляет в быстрые настройки плитку, которая открывает список клавиатур</string>
     <string name="tile_by_hand">Откройте быстрые настройки, нажмите карандаш и добавьте плитку «Выбрать клавиатуру»</string>
     <string name="copied_unsure">Текст не появился? Он скопирован, просто вставьте его.</string>
@@ -279,16 +279,26 @@
     <string name="button_but">Нужен доступ к специальным возможностям. Некоторые банковские приложения с ним не открываются.</string>
     <string name="keyboard_good1">Без доступа к специальным возможностям</string>
     <string name="keyboard_good2">Обычная клавиатура возвращается сама</string>
-    <string name="keyboard_but">На неё нужно переключаться каждый раз: значком клавиатуры или плиткой быстрых настроек.</string>
     <string name="way_use_button">Использовать кнопку</string>
     <string name="way_use_keyboard">Использовать клавиатуру</string>
     <string name="other_way">Выбрать другой способ</string>
     <string name="turn_on_keyboard">Включите голосовую клавиатуру</string>
     <string name="turn_on_keyboard_text">Включите голосовую клавиатуру Boli в списке Android. Android предупреждает о каждой новой клавиатуре. В этой нет клавиш для набора, а сказанное остаётся на телефоне, если не включать ИИ.</string>
     <string name="guide1_keyboard">Переключить. Сказать. Готово.</string>
-    <string name="guide1_keyboard_text">Когда пишете, нажмите значок клавиатуры и выберите голосовую клавиатуру Boli. Нажмите микрофон, говорите и нажмите галочку. Слова будут записаны, и вернётся обычная клавиатура.</string>
     <string name="dictionary_snippets">Слова и чистка текста</string>
     <string name="clean_up">Чистка текста</string>
     <string name="app_settings">Настройки приложения</string>
     <string name="app_settings_text">Язык, светлая или тёмная тема, история, обновления</string>
+    <string name="keyboard_but">На неё нужно переключаться каждый раз: из уведомления, плиткой быстрых настроек или маленькой плавающей кнопкой.</string>
+    <string name="guide1_keyboard_text">Когда пишете, нажмите значок клавиатуры или уведомление Local Boli и выберите голосовую клавиатуру Boli. Нажмите микрофон, говорите и нажмите галочку. Слова будут записаны, и вернётся обычная клавиатура.</string>
+    <string name="switch_section">Переключение из любого приложения</string>
+    <string name="switch_title">Говорите вместо набора</string>
+    <string name="switch_text">Нажмите и выберите голосовую клавиатуру Boli</string>
+    <string name="switch_notification">В уведомлениях</string>
+    <string name="switch_notification_text">Беззвучное уведомление, которое открывает список клавиатур</string>
+    <string name="switch_floating">Плавающей кнопкой</string>
+    <string name="switch_floating_text">Остаётся поверх всех приложений. Нужно разрешение показывать поверх других приложений, которое не принимают некоторые банковские приложения.</string>
+    <string name="switch_offer">В WhatsApp и где угодно: потяните сверху вниз и нажмите уведомление Local Boli. Плитка быстрых настроек делает то же самое.</string>
+    <string name="tile_button">Добавить плитку</string>
+    <string name="switch_ways">Другие способы</string>
 </resources>

@@ -263,7 +263,7 @@
     <string name="way_button">Bouton flottant</string>
     <string name="go_back">Revenir ensuite</string>
     <string name="go_back_text">Revient à votre clavier habituel une fois le texte écrit</string>
-    <string name="tile">Changer d\'une touche</string>
+    <string name="tile">En tuile des réglages rapides</string>
     <string name="tile_add">Ajoute aux réglages rapides une tuile qui ouvre la liste des claviers</string>
     <string name="tile_by_hand">Ouvrez les réglages rapides, touchez le crayon et ajoutez la tuile Choisir le clavier</string>
     <string name="copied_unsure">Le texte manque ? Il est copié, collez-le.</string>
@@ -279,16 +279,26 @@
     <string name="button_but">Demande l\'autorisation d\'accessibilité. Certaines applis bancaires refusent de s\'ouvrir avec.</string>
     <string name="keyboard_good1">Sans autorisation d\'accessibilité</string>
     <string name="keyboard_good2">Votre clavier habituel revient tout seul</string>
-    <string name="keyboard_but">Vous passez à lui à chaque fois, avec l\'icône de clavier ou une tuile des réglages rapides.</string>
     <string name="way_use_button">Utiliser le bouton flottant</string>
     <string name="way_use_keyboard">Utiliser le clavier vocal</string>
     <string name="other_way">Choisir une autre façon de parler</string>
     <string name="turn_on_keyboard">Activez le clavier vocal</string>
     <string name="turn_on_keyboard_text">Activez le clavier vocal Boli dans la liste d\'Android. Android avertit pour chaque nouveau clavier. Celui-ci n\'a pas de touches pour écrire, et vos paroles restent sur le téléphone sauf si vous activez l\'IA.</string>
     <string name="guide1_keyboard">Changez. Parlez. C\'est fait.</string>
-    <string name="guide1_keyboard_text">Pendant que vous écrivez, touchez l\'icône de clavier et choisissez le clavier vocal Boli. Touchez le micro, parlez, puis touchez la coche. Vos mots sont écrits et votre clavier habituel revient.</string>
     <string name="dictionary_snippets">Mots et nettoyage</string>
     <string name="clean_up">Nettoyage</string>
     <string name="app_settings">Réglages de l\'appli</string>
     <string name="app_settings_text">Langue, clair ou sombre, historique, versions</string>
+    <string name="keyboard_but">Vous passez à lui à chaque fois, depuis une notification, une tuile des réglages rapides ou un petit bouton flottant.</string>
+    <string name="guide1_keyboard_text">Pendant que vous écrivez, touchez l\'icône de clavier ou la notification de Local Boli et choisissez le clavier vocal Boli. Touchez le micro, parlez, puis touchez la coche. Vos mots sont écrits et votre clavier habituel revient.</string>
+    <string name="switch_section">Passer à lui depuis toute appli</string>
+    <string name="switch_title">Parlez au lieu d\'écrire</string>
+    <string name="switch_text">Touchez et choisissez le clavier vocal Boli</string>
+    <string name="switch_notification">Dans les notifications</string>
+    <string name="switch_notification_text">Une notification silencieuse qui ouvre la liste des claviers</string>
+    <string name="switch_floating">En bouton flottant</string>
+    <string name="switch_floating_text">Reste au-dessus de toutes les applis. Demande l\'autorisation de s\'afficher par-dessus, que certaines applis bancaires refusent.</string>
+    <string name="switch_offer">Dans WhatsApp ou ailleurs : balayez depuis le haut et touchez la notification de Local Boli. Une tuile des réglages rapides fait de même.</string>
+    <string name="tile_button">Ajouter la tuile</string>
+    <string name="switch_ways">Autres façons</string>
 </resources>

@@ -263,7 +263,7 @@
     <string name="way_button">Botão flutuante</string>
     <string name="go_back">Voltar depois</string>
     <string name="go_back_text">Volta ao seu teclado de sempre quando o texto é escrito</string>
-    <string name="tile">Trocar com um toque</string>
+    <string name="tile">Como bloco das configurações rápidas</string>
     <string name="tile_add">Adiciona às configurações rápidas um bloco que abre a lista de teclados</string>
     <string name="tile_by_hand">Abra as configurações rápidas, toque no lápis e adicione o bloco Escolher teclado</string>
     <string name="copied_unsure">O texto não apareceu? Ele foi copiado, é só colar.</string>
@@ -279,16 +279,26 @@
     <string name="button_but">Precisa da permissão de acessibilidade. Alguns apps de banco não abrem com ela ativa.</string>
     <string name="keyboard_good1">Sem permissão de acessibilidade</string>
     <string name="keyboard_good2">Seu teclado de sempre volta sozinho</string>
-    <string name="keyboard_but">Você muda para ele a cada vez, pelo ícone de teclado ou por um bloco das configurações rápidas.</string>
     <string name="way_use_button">Usar o botão flutuante</string>
     <string name="way_use_keyboard">Usar o teclado de voz</string>
     <string name="other_way">Escolher outra forma de falar</string>
     <string name="turn_on_keyboard">Ative o teclado de voz</string>
     <string name="turn_on_keyboard_text">Ative o teclado de voz Boli na lista do Android. O Android avisa sobre todo teclado novo. Este não tem teclas para digitar, e o que você fala fica no celular, a menos que ative a IA.</string>
     <string name="guide1_keyboard">Troque. Fale. Pronto.</string>
-    <string name="guide1_keyboard_text">Enquanto escreve, toque no ícone de teclado e escolha o teclado de voz Boli. Toque no microfone, fale e toque no visto. Suas palavras são escritas e seu teclado de sempre volta.</string>
     <string name="dictionary_snippets">Palavras e limpeza</string>
     <string name="clean_up">Limpeza</string>
     <string name="app_settings">Configurações do app</string>
     <string name="app_settings_text">Idioma, claro ou escuro, histórico, versões</string>
+    <string name="keyboard_but">Você muda para ele a cada vez, por uma notificação, um bloco das configurações rápidas ou um pequeno botão flutuante.</string>
+    <string name="guide1_keyboard_text">Enquanto escreve, toque no ícone de teclado ou na notificação do Local Boli e escolha o teclado de voz Boli. Toque no microfone, fale e toque no visto. Suas palavras são escritas e seu teclado de sempre volta.</string>
+    <string name="switch_section">Mudar para ele em qualquer app</string>
+    <string name="switch_title">Fale em vez de digitar</string>
+    <string name="switch_text">Toque e escolha o teclado de voz Boli</string>
+    <string name="switch_notification">Nas notificações</string>
+    <string name="switch_notification_text">Uma notificação silenciosa que abre a lista de teclados</string>
+    <string name="switch_floating">Como botão flutuante</string>
+    <string name="switch_floating_text">Fica por cima de todos os apps. Precisa da permissão para aparecer sobre outros apps, que alguns apps de banco não aceitam.</string>
+    <string name="switch_offer">No WhatsApp ou em qualquer lugar: puxe de cima para baixo e toque na notificação do Local Boli. Um bloco das configurações rápidas faz o mesmo.</string>
+    <string name="tile_button">Adicionar bloco</string>
+    <string name="switch_ways">Mais formas</string>
 </resources>

@@ -67,7 +67,7 @@ Everything beyond plain dictation is optional and can be switched off.
 | | Floating button | Speech keyboard |
 | --- | --- | --- |
 | **Switch on** | Local Boli under Accessibility | Boli speech keyboard in Android's list of keyboards |
-| **Use** | Tap the button next to your keyboard | Tap the keyboard icon while you write, or the Quick Settings tile, and choose it. Your usual keyboard comes back afterwards |
+| **Use** | Tap the button next to your keyboard | While you write, open the keyboard list and choose it: from the notification, the keyboard icon, a Quick Settings tile or a small floating button. Your usual keyboard comes back afterwards |
 | **Good for** | The quickest way | Phones with banking apps that refuse accessibility services |
 
 **"Restricted setting"?** Android says this about apps from outside the Play Store. Open the phone's settings for the

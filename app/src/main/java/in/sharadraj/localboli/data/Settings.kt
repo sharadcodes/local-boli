@@ -59,6 +59,11 @@ data class Settings(
     val haptics: Boolean = true,
     /** The speech keyboard gives way to the one before it once the text is written. */
     val keyboardGoesBack: Boolean = true,
+    /** Ways to the speech keyboard from other apps; see KeyboardSwitch. */
+    val switchNotification: Boolean = true,
+    val switchFloating: Boolean = false,
+    /** The home screen has offered the ways above. */
+    val switchOffered: Boolean = false,
     val keepHistory: Boolean = true,
     /** Look for new versions three times a day. */
     val updateCheck: Boolean = true,

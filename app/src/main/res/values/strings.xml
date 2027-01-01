@@ -264,7 +264,7 @@
     <string name="way_button">Floating button</string>
     <string name="go_back">Go back afterwards</string>
     <string name="go_back_text">Returns to your usual keyboard once the text is written</string>
-    <string name="tile">Switch with one tap</string>
+    <string name="tile">As a Quick Settings tile</string>
     <string name="tile_add">Adds a tile to Quick Settings that opens the keyboard list</string>
     <string name="tile_by_hand">Pull down the Quick Settings, tap the pencil and add the Choose keyboard tile</string>
     <string name="copied_unsure">Text missing? It is copied, so just paste it.</string>
@@ -280,16 +280,26 @@
     <string name="button_but">Needs the accessibility permission. Some banking apps refuse to open while it is on.</string>
     <string name="keyboard_good1">No accessibility permission</string>
     <string name="keyboard_good2">Your usual keyboard comes back by itself</string>
-    <string name="keyboard_but">You switch to it each time, with the keyboard icon or a Quick Settings tile.</string>
     <string name="way_use_button">Use the floating button</string>
     <string name="way_use_keyboard">Use the speech keyboard</string>
     <string name="other_way">Choose another way to speak</string>
     <string name="turn_on_keyboard">Turn on the speech keyboard</string>
     <string name="turn_on_keyboard_text">Switch on the Boli speech keyboard in Android\'s list. Android warns about every new keyboard. This one has no keys to type with, and what you say stays on the phone unless you turn on AI rewriting.</string>
     <string name="guide1_keyboard">Switch. Speak. Done.</string>
-    <string name="guide1_keyboard_text">While you write, tap the keyboard icon and choose the Boli speech keyboard. Tap the microphone, talk, and tap the tick. Your words are written and your usual keyboard comes back.</string>
     <string name="dictionary_snippets">Words and clean-up</string>
     <string name="clean_up">Clean-up</string>
     <string name="app_settings">App settings</string>
     <string name="app_settings_text">Language, light or dark, history, updates</string>
+    <string name="keyboard_but">You switch to it each time, from a notification, a Quick Settings tile or a small floating button.</string>
+    <string name="guide1_keyboard_text">While you write, tap the keyboard icon or the Local Boli notification and choose the Boli speech keyboard. Tap the microphone, talk, and tap the tick. Your words are written and your usual keyboard comes back.</string>
+    <string name="switch_section">Switch to it from any app</string>
+    <string name="switch_title">Speak instead of typing</string>
+    <string name="switch_text">Tap and choose the Boli speech keyboard</string>
+    <string name="switch_notification">In the notifications</string>
+    <string name="switch_notification_text">A silent notification that opens the keyboard list</string>
+    <string name="switch_floating">As a floating button</string>
+    <string name="switch_floating_text">Stays on top of every app. Needs the permission to display over other apps, which some banking apps don\'t accept.</string>
+    <string name="switch_offer">In WhatsApp or anywhere else: pull down from the top and tap the Local Boli notification. A Quick Settings tile does the same.</string>
+    <string name="tile_button">Add the tile</string>
+    <string name="switch_ways">More ways</string>
 </resources>

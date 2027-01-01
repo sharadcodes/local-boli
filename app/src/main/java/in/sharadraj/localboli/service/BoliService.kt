@@ -191,7 +191,6 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
 
     companion object {
         private const val CHANNEL = "listening"
-        private const val SNOOZE_MS = 10 * 60_000L
         /** How often to see whether the next check is due. */
         private const val UPDATE_CHECK_MS = 60 * 60_000L
         private var running: BoliService? = null
@@ -203,3 +202,6 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
         val isConnected: StateFlow<Boolean> = connected
     }
 }
+
+/** How long a floating button hides itself when asked to. */
+const val SNOOZE_MS = 10 * 60_000L

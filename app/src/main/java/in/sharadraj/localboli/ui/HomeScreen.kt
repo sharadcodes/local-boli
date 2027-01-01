@@ -51,12 +51,10 @@ import `in`.sharadraj.localboli.ai.label
 import `in`.sharadraj.localboli.engine.megabytes
 import `in`.sharadraj.localboli.explain
 import `in`.sharadraj.localboli.service.BoliService
+import `in`.sharadraj.localboli.service.hasKeyboard
 import kotlinx.coroutines.delay
 
 private fun Context.canRecord() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-
-/** The speech keyboard is switched on in Android's list of keyboards. */
-fun Context.hasKeyboard() = getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName == packageName }
 
 @Composable
 fun HomeScreen(go: (Screen) -> Unit) {
@@ -102,6 +100,17 @@ fun HomeScreen(go: (Screen) -> Unit) {
         }
         if (ready) newer?.let { version ->
             item { Step(tr(R.string.update_title, version), tr(R.string.update_text), tr(R.string.update_get)) { context.open(Updates.RELEASES) } }
+        }
+        if (ready && s.way == Way.Keyboard && !s.switchOffered) item {
+            val answered = { app.settings.update { it.copy(switchOffered = true) } }
+            val canAdd = Build.VERSION.SDK_INT >= 33
+            Step(
+                tr(R.string.switch_section), tr(R.string.switch_offer), tr(if (canAdd) R.string.tile_button else R.string.switch_ways),
+                extra = { if (canAdd) TextButton({ answered(); go(Screen.Speaking) }) { Text(tr(R.string.switch_ways)) } },
+            ) {
+                answered()
+                if (canAdd) context.addTile() else go(Screen.Speaking)
+            }
         }
         if (ready) item { TryIt(s.way == Way.Button) }
         if (!s.thanked) usage(history).let { (words, saved) ->
