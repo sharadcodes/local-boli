@@ -5,7 +5,6 @@ import `in`.sharadraj.localboli.BuildConfig
 import `in`.sharadraj.localboli.R
 import `in`.sharadraj.localboli.explain
 import `in`.sharadraj.localboli.localized
-import `in`.sharadraj.localboli.ai.Prompts
 import `in`.sharadraj.localboli.data.Entry
 import `in`.sharadraj.localboli.engine.Recognized
 import `in`.sharadraj.localboli.engine.Recorder
@@ -46,7 +45,8 @@ class Dictation(private val app: App, private val scope: CoroutineScope, private
     private var job: Job? = null
     private var rewriting: Deferred<String>? = null
 
-    fun start() {
+    /** [onHeard] takes what was said in place of the field, before any rewriting. */
+    fun start(onHeard: ((String) -> Unit)? = null) {
         if (phase != Phase.Idle) return
         val recorder = Recorder(onLevel = { l -> scope.launch { ui.onLevel(l) } }, onFull = { scope.launch { finish() } })
         try {
@@ -61,7 +61,7 @@ class Dictation(private val app: App, private val scope: CoroutineScope, private
         val target = ui.currentApp()
         job = scope.launch {
             try {
-                process(recorder, target)
+                process(recorder, target, onHeard)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -101,7 +101,7 @@ class Dictation(private val app: App, private val scope: CoroutineScope, private
 
     private fun say(id: Int, vararg args: Any) = app.localized().getString(id, *args)
 
-    private suspend fun process(recorder: Recorder, target: String) {
+    private suspend fun process(recorder: Recorder, target: String, onHeard: ((String) -> Unit)?) {
         val s = app.settings.now
         val heard: Recognized = app.engine.recognize(s, recorder) { partial ->
             scope.launch { if (phase == Phase.Listening || phase == Phase.Recognizing) ui.onPartial(partial) }
@@ -112,17 +112,18 @@ class Dictation(private val app: App, private val scope: CoroutineScope, private
             return
         }
         val clean = TextPipeline.clean(raw, s)
+        if (onHeard != null) return if (clean.isEmpty()) ui.onMessage(say(R.string.heard_nothing)) else onHeard(clean)
         // read again: the style button may have been used while listening
         val ai = app.settings.now.ai
-        val selected = if (ai.ready && ai.editSelection) ui.selection() else ""
+        val selected = if (app.ai.ready && ai.editSelection) ui.selection() else ""
         val style = ai.styleFor(target)
         val words = s.dictionary.map { it.word }
         val text = when {
             clean.isEmpty() -> ""
-            selected.isNotEmpty() -> rewrite { app.ai.complete(ai, Prompts.EDIT, Prompts.edit(selected, clean)) }
+            selected.isNotEmpty() -> rewrite { app.ai.edit(selected, clean) }
                 ?: return // the selection stays as it was
-            ai.ready && style != null -> TextPipeline.expand(
-                rewrite { app.ai.complete(ai, Prompts.rewrite(style, languageName(heard.language), words), Prompts.dictation(clean)) } ?: clean, s.snippets,
+            app.ai.ready && style != null -> TextPipeline.expand(
+                rewrite { app.ai.rewrite(clean, style, languageName(heard.language), words) } ?: clean, s.snippets,
             )
             else -> TextPipeline.expand(clean, s.snippets)
         }

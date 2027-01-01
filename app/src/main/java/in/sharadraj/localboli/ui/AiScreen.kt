@@ -1,5 +1,6 @@
 package `in`.sharadraj.localboli.ui
 
+import android.app.ActivityManager
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -20,6 +20,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,14 +32,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import `in`.sharadraj.localboli.ai.AiConfig
+import `in`.sharadraj.localboli.ai.LocalModels
 import `in`.sharadraj.localboli.ai.Prompts
 import `in`.sharadraj.localboli.ai.Providers
 import `in`.sharadraj.localboli.ai.Style
 import `in`.sharadraj.localboli.R
 import `in`.sharadraj.localboli.ai.Styles
+import `in`.sharadraj.localboli.ai.Where
+import `in`.sharadraj.localboli.ai.aiLibrary
 import `in`.sharadraj.localboli.ai.label
+import `in`.sharadraj.localboli.data.Way
 import `in`.sharadraj.localboli.explain
 import kotlinx.coroutines.launch
+import kotlin.math.ceil
 
 @Composable
 fun AiScreen(back: () -> Unit) {
@@ -50,6 +56,11 @@ fun AiScreen(back: () -> Unit) {
     var key by remember { mutableStateOf(app.secret.get()) }
     var status by remember { mutableStateOf<String?>(null) }
     var models by remember { mutableStateOf<List<String>?>(null) }
+    var tested by remember { mutableStateOf<String?>(null) }
+    val installed by app.models.installed.collectAsState()
+    val downloads by app.models.downloads.collectAsState()
+    val able = remember { aiLibrary() != null }
+    val memory = remember { ActivityManager.MemoryInfo().also { context.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.totalMem.let { ceil(it / 1073741824.0).toInt() } }
     var editing by remember { mutableStateOf<Style?>(null) }
 
     Page(tr(R.string.ai_rewriting), back) {
@@ -60,13 +71,35 @@ fun AiScreen(back: () -> Unit) {
         }
         if (!ai.enabled) return@Page
 
-        item { Section(tr(R.string.server)) }
+        item { Section(tr(R.string.ai_where)) }
         item {
             Card {
+                ActionRow(tr(R.string.ai_phone), tr(R.string.ai_phone_text), onClick = { change { it.copy(where = Where.Phone) }; status = null }) { RadioButton(ai.where == Where.Phone, null) }
+                ActionRow(tr(R.string.ai_online), tr(R.string.ai_online_text), onClick = { change { it.copy(where = Where.Online) }; status = null }) { RadioButton(ai.where == Where.Online, null) }
+            }
+        }
+        if (ai.where == Where.Phone) {
+            item { Section(tr(R.string.ai_model)) }
+            if (!able) item { Card { Hint(tr(R.string.ai_phone_old), Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) } }
+            else {
+                items(LocalModels.all, key = { it.id }) { m ->
+                    val about = tr(m.about) + if (memory < m.memory) " " + tr(R.string.ai_memory, memory, m.memory) else ""
+                    ModelCard(m.name, about, listOf(m.download), ai.localModel == m.id, installed, downloads, app, "Apache-2.0", forget = { app.ai.local.release(); change { it.copy(localModel = "") } }) {
+                        // rewriting every sentence takes seconds on a phone, so that is left to those who ask for it
+                        change { it.copy(localModel = m.id, style = if (it.localModel.isEmpty()) null else it.style) }
+                    }
+                }
+                item { Hint(tr(R.string.ai_model_text), Modifier.padding(horizontal = 4.dp)) }
+            }
+        } else item { Section(tr(R.string.server)) }
+        if (ai.where == Where.Online) item {
+            Card {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Hint(tr(R.string.ai_service_text))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Providers.all.forEach { p -> FilterChip(ai.url == p.url, { change { it.copy(url = p.url, model = if (it.url == p.url) it.model else "") }; models = null; status = null }, { Text(p.name) }) }
                     }
+                    Providers.all.find { it.url == ai.url }?.keys?.let { page -> TextButton({ context.open(page) }) { Text(tr(R.string.ai_get_key)) } }
                     OutlinedTextField(ai.url, { v -> change { it.copy(url = v) } }, Modifier.fillMaxWidth(), label = { Text(tr(R.string.address)) }, singleLine = true, textStyle = Mono, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
                     OutlinedTextField(
                         key, { key = it.trim(); app.secret.set(key) }, Modifier.fillMaxWidth(), label = { Text(tr(R.string.api_key)) }, singleLine = true,
@@ -77,23 +110,29 @@ fun AiScreen(back: () -> Unit) {
                         trailingIcon = {
                             TextButton({
                                 status = context.getString(R.string.loading_models)
-                                scope.launch { runCatching { app.ai.models(ai.url) }.fold({ models = it; status = if (it.isEmpty()) context.getString(R.string.no_models) else null }, { status = it.explain(context) }) }
+                                scope.launch { runCatching { app.ai.client.models(ai.url) }.fold({ models = it; status = if (it.isEmpty()) context.getString(R.string.no_models) else null }, { status = it.explain(context) }) }
                             }, enabled = ai.url.isNotBlank()) { Text(tr(R.string.choose)) }
                         })
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button({
-                            status = context.getString(R.string.asking)
-                            scope.launch {
-                                status = runCatching { app.ai.complete(ai, Prompts.rewrite(Styles.builtIn.first(), "English", emptyList()), Prompts.dictation("um lets meet at four no wait at five tomorrow")) }.fold({ context.getString(R.string.works, it) }, { it.explain(context) })
-                            }
-                        }, enabled = ai.ready) { Text(tr(R.string.test)) }
-                    }
                     status?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
         }
 
-        item { Section(tr(R.string.style)) }
+        if (ai.ready(installed)) item {
+            Card {
+                ActionRow(tr(R.string.ai_try), tested ?: tr(R.string.ai_try_text, EXAMPLE), onClick = {
+                    tested = context.getString(R.string.asking)
+                    scope.launch { tested = runCatching { app.ai.ask(Prompts.improve(EXAMPLE, Prompts.FIX)) { tested = it } }.fold({ context.getString(R.string.works, it) }, { it.explain(context) }) }
+                }) { Text(tr(R.string.test), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge) }
+            }
+        }
+
+        if (s.way == Way.Keyboard) {
+            item { Section(tr(R.string.ai_keyboard)) }
+            item { Card { Hint(tr(R.string.ai_keyboard_text), Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) } }
+        }
+        item { Section(tr(R.string.ai_dictation)) }
+        item { Hint(tr(R.string.ai_dictation_text), Modifier.padding(horizontal = 4.dp)) }
         item {
             Card {
                 ActionRow(tr(R.string.as_spoken), tr(R.string.no_ai), onClick = { change { it.copy(style = null) } }) { RadioButton(ai.styles.none { it.id == ai.style }, null) }
@@ -122,6 +161,11 @@ fun AiScreen(back: () -> Unit) {
     }
     editing?.let { st -> StyleDialog(st, ai, { editing = null }, change) }
 }
+
+private const val EXAMPLE = "i cant come today, my son are sick"
+
+@Composable
+private fun Hint(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
 private fun StyleDialog(st: Style, ai: AiConfig, close: () -> Unit, change: ((AiConfig) -> AiConfig) -> Unit) {

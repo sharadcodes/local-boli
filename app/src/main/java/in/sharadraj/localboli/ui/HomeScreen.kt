@@ -48,7 +48,7 @@ import `in`.sharadraj.localboli.data.Entry
 import `in`.sharadraj.localboli.data.Settings
 import `in`.sharadraj.localboli.data.Way
 import `in`.sharadraj.localboli.engine.DownloadState
-import `in`.sharadraj.localboli.ai.label
+import `in`.sharadraj.localboli.ai.Where
 import `in`.sharadraj.localboli.engine.megabytes
 import `in`.sharadraj.localboli.explain
 import `in`.sharadraj.localboli.service.BoliService
@@ -116,7 +116,7 @@ fun HomeScreen(go: (Screen) -> Unit) {
                 LinkRow(tr(R.string.ways), if (s.way == Way.Keyboard) tr(R.string.way_keyboard) else tr(R.string.way_button) + if (s.bubble) "" else " · " + tr(R.string.off)) { go(Screen.Speaking) }
                 LinkRow(tr(R.string.languages_models), s.languages.map { localName(it) }.joinToString(", ") + " · " + modelName(app, s)) { go(Screen.Speech) }
                 LinkRow(tr(R.string.dictionary_snippets), tr(R.string.dictionary_counts, s.dictionary.size, s.snippets.size)) { go(Screen.Words) }
-                LinkRow(tr(R.string.ai_rewriting), if (s.ai.ready) s.ai.styleFor("")?.label(context) ?: tr(R.string.on_no_style) else tr(R.string.off)) { go(Screen.Ai) }
+                LinkRow(tr(R.string.ai_rewriting), if (s.ai.ready(installed)) tr(if (s.ai.where == Where.Phone) R.string.ai_phone else R.string.ai_online) else tr(if (s.ai.enabled) R.string.ai_unfinished else R.string.ai_off_text)) { go(Screen.Ai) }
                 LinkRow(tr(R.string.app_settings), tr(R.string.app_settings_text)) { go(Screen.Settings) }
                 LinkRow(tr(R.string.how_it_works), tr(R.string.how_it_works_text)) { go(Screen.Guide) }
             }

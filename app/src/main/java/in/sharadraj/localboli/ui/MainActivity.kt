@@ -2,6 +2,7 @@ package `in`.sharadraj.localboli.ui
 
 import android.content.Context
 import android.graphics.Color
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -27,6 +28,15 @@ import `in`.sharadraj.localboli.localized
 enum class Screen { Home, Speech, Ai, Words, Speaking, Settings, Welcome, Ways, Guide, About }
 
 class MainActivity : ComponentActivity() {
+    /** The keyboard sends people straight to a page. */
+    private val wanted = mutableStateOf<Screen?>(null)
+    private fun read(intent: Intent?) { wanted.value = intent?.getStringExtra(SCREEN)?.let { n -> Screen.entries.find { it.name == n } } }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        read(intent)
+    }
+
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.localized())
 
     override fun onStart() {
@@ -37,6 +47,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) read(intent)
         setContent {
             val dark = isDark()
             LaunchedEffect(dark) {
@@ -47,6 +58,7 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     val (app, s) = rememberApp()
                     var screen by rememberSaveable { mutableStateOf(if (s.guideSeen) Screen.Home else Screen.Welcome) }
+                    LaunchedEffect(wanted.value) { wanted.value?.let { if (s.guideSeen) screen = it; wanted.value = null } }
                     var waysFrom by rememberSaveable { mutableStateOf(Screen.Home) }
                     val home = {
                         if (screen == Screen.Guide) app.settings.update { it.copy(guideSeen = true) }
@@ -71,4 +83,6 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    companion object { const val SCREEN = "screen" }
 }

@@ -22,6 +22,7 @@ import `in`.sharadraj.localboli.text.Glide
 import `in`.sharadraj.localboli.text.TextPipeline
 import `in`.sharadraj.localboli.text.Words
 import `in`.sharadraj.localboli.ui.MainActivity
+import `in`.sharadraj.localboli.ui.Screen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -67,7 +68,7 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
         super.onStartInputView(info, restarting)
         spaceIsOurs = false
         lastSpace = 0
-        view?.start(info)
+        view?.start(info, restarting)
         showStyle()
         look()
     }
@@ -86,6 +87,7 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
     override fun onWindowHidden() {
         super.onWindowHidden()
         app.keyboardOpen.value = false
+        view?.closeAi()
         // Nobody can see any more that the microphone is on.
         if (dictation.phase == Phase.Listening) dictation.cancel()
     }
@@ -227,6 +229,7 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
     private fun look() {
         val v = view ?: return
         val input = currentInputConnection ?: return
+        v.textChanged()
         v.setCapital(!v.isPassword && input.getCursorCapsMode(currentInputEditorInfo?.inputType ?: 0) != 0)
         suggesting?.cancel()
         justDrawn()?.let { return v.showWords(if (v.wantsWords()) it.others else emptyList()) }
@@ -244,20 +247,56 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
 
     override fun onKeyboardList() = getSystemService(InputMethodManager::class.java).showInputMethodPicker()
 
-    private fun begin() {
+    override val writing = object : KeyboardAi.Host {
+        override fun written(): Written {
+            val input = currentInputConnection
+            return Written(input?.getTextBeforeCursor(PAGE, 0)?.toString().orEmpty(), input?.getTextAfterCursor(PAGE, 0)?.toString().orEmpty(), selection())
+        }
+
+        override fun take(text: String, old: Written?) {
+            val input = currentInputConnection
+            if (input == null || isPassword(currentInputEditorInfo?.inputType ?: 0)) return keep(text, R.string.copied)
+            drawn = null
+            if (old == null) {
+                scope.launch { insert(text) }
+                return
+            }
+            // never over something that the AI has not seen
+            if (written() != old) return keep(text, R.string.copied)
+            input.beginBatchEdit()
+            input.finishComposingText()
+            if (old.selected.isBlank()) {
+                if (selection().isNotEmpty()) input.setSelection(old.before.length, old.before.length)
+                input.deleteSurroundingText(old.before.length, old.after.length)
+            }
+            input.commitText(text, 1)
+            input.endBatchEdit()
+        }
+
+        override fun listen(onHeard: (String) -> Unit) = begin(onHeard)
+        override fun setUpAi() = startActivity(Intent(this@BoliKeyboard, MainActivity::class.java).putExtra(MainActivity.SCREEN, Screen.Ai.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        override fun closeAi() = Unit
+    }
+
+    private fun keep(text: String, message: Int) {
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Local Boli", text))
+        onMessage(say(message))
+    }
+
+    private fun begin(onHeard: ((String) -> Unit)? = null) {
         if (isPassword(currentInputEditorInfo?.inputType ?: 0)) return onMessage(say(R.string.no_passwords))
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return
         }
-        dictation.start()
+        dictation.start(onHeard)
     }
 
     private fun say(id: Int) = localized().getString(id)
 
     private fun showStyle() {
         val ai = app.settings.now.ai
-        view?.setStyle(if (ai.ready) ai.styleFor(currentApp())?.label(this) ?: say(R.string.as_spoken) else null)
+        view?.setStyle(if (app.ai.ready) ai.styleFor(currentApp())?.label(this) ?: say(R.string.as_spoken) else null)
     }
 
     // --- Dictation.Ui ---
@@ -284,8 +323,7 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
         if (sent && seenSoon { landed(old, beforeCursor(), text) }) {
             panel?.confirm()
         } else {
-            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Local Boli", text))
-            onMessage(say(if (sent) R.string.copied_unsure else R.string.copied))
+            keep(text, if (sent) R.string.copied_unsure else R.string.copied)
         }
     }
 
@@ -298,6 +336,8 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
         const val OPENING = "([{\"'“‘«¿¡/@#_-"
         /** Longer words are not looked up. */
         const val WORD = 48
+        /** How much of the text the AI gets, before the cursor and after it. */
+        const val PAGE = 12_000
         /** These belong right behind a word. */
         val CLOSING = setOf(".", ",", "!", "?", ";", ":", "…", ")", "।")
     }

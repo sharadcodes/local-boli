@@ -12,7 +12,7 @@ scripts/build-native.sh
 ./gradlew assembleDebug
 ```
 
-The first command builds the speech engine (Rust and C++) for phones and emulators. It takes a while, and is only
+The first command builds the speech engine (Rust and C++) and the AI engine (C++) for phones and emulators. It takes a while, and is only
 needed again when `engine/` changes. The APKs are in `app/build/outputs/apk/debug`.
 
 ## Find your way
@@ -20,10 +20,11 @@ needed again when `engine/` changes. The APKs are in `app/build/outputs/apk/debu
 | Where | What |
 | --- | --- |
 | `engine/` | Rust library: TinyASR and transcribe.cpp behind one small interface |
+| `engine/ai/` | llama.cpp behind five functions, for AI on the phone. A library of its own, loaded only when it is used |
 | `app/…/engine` | Microphone, models, downloads |
 | `app/…/service` | The floating button, the keyboard and its layouts, one dictation from start to end, writing into other apps |
 | `app/…/text` | Dictionary, snippets, fillers, line breaks, word suggestions. Plain functions with tests |
-| `app/…/ai` | OpenAI-compatible client, styles and prompts |
+| `app/…/ai` | AI on the phone and the OpenAI-compatible client behind one assistant, styles and prompts |
 | `app/…/ui` | Screens, in Compose |
 | `app/src/main/assets/catalog.json` | Models on offer, written by `scripts/update-catalog.py` |
 | `app/src/main/assets/words/` | The keyboard's words, commonest first, written by `scripts/make-words.py` |

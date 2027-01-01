@@ -6,6 +6,9 @@ import `in`.sharadraj.localboli.ai.AiClient
 import `in`.sharadraj.localboli.ai.AiConfig
 import `in`.sharadraj.localboli.ai.Prompts
 import `in`.sharadraj.localboli.ai.Styles
+import `in`.sharadraj.localboli.ai.Where
+import `in`.sharadraj.localboli.ai.Tongue
+import `in`.sharadraj.localboli.ai.LocalModels
 import `in`.sharadraj.localboli.data.DictionaryWord
 import `in`.sharadraj.localboli.data.Snippet
 import `in`.sharadraj.localboli.engine.Catalog
@@ -149,6 +152,36 @@ class LogicTest {
 
     @Test fun `strips what models add around the text`() {
         assertEquals("Hi", Prompts.unwrap("<think>hm\nwell</think>\n<dictation>\nHi\n</dictation>"))
+    }
+
+    @Test fun `is ready only with what the chosen place needs`() {
+        val online = AiConfig(enabled = true, where = Where.Online, url = "x", model = "y")
+        assertTrue(online.ready(emptySet()))
+        assertFalse(online.copy(enabled = false).ready(emptySet()))
+        assertFalse(online.copy(url = "").ready(emptySet()))
+        val m = LocalModels.all.first()
+        val phone = online.copy(where = Where.Phone, localModel = m.id)
+        assertFalse(phone.ready(emptySet()))
+        assertTrue(phone.ready(setOf(m.file)))
+        assertFalse(phone.copy(localModel = "").ready(setOf(m.file)))
+    }
+
+    @Test fun `tells the language of a short text`() {
+        val said = mapOf(
+            "me and him was going to the store" to Tongue.English, "ये फाइल कहा हे" to Tongue.Hindi,
+            "bhai aaj nahi aa paunga bacha bimar hai" to Tongue.Hinglish, "oye no voy a poder ir hoy, el niño esta malo" to Tongue.Spanish,
+            "oi nao vou consegui ir hoje, minha filha ta doente" to Tongue.Portuguese, "salu je peut pas venir se soir" to Tongue.French,
+            "kanst du mir bite die datei schiken" to Tongue.German, "я сегодня не смогу" to Tongue.Russian, "ok" to null, "" to null, "123 😀" to null,
+        )
+        for ((text, tongue) in said) assertEquals(text, tongue, Tongue.of(text))
+    }
+
+    @Test fun `keeps the language unless asked to translate`() {
+        val q = Prompts.improve("salu je peut pas venir", Prompts.FIX)
+        assertTrue("Answer in French" in q.user && q.examples.all { "French" in it.first })
+        assertFalse("Answer in" in Prompts.improve("salu je peut pas venir", Styles.builtIn.first { it.id == "english" }).user)
+        assertFalse("Answer in" in Prompts.change("the meeting is at five", "translate to German").user)
+        assertTrue("Answer in English" in Prompts.change("the meeting is at five", "make it shorter").user)
     }
 
     /** One real round trip over a socket. */

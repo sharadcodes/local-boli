@@ -6,6 +6,7 @@ Local Boli itself is under the [GPL, version 3](LICENSE). These parts keep their
 | --- | --- | --- |
 | [TinyASR](https://github.com/dkaraush/tinyasr) | Default speech recognition, language detection, paragraphs | [Apache 2.0](licenses/TinyASR-Apache-2.0.txt) |
 | [transcribe.cpp](https://crates.io/crates/transcribe-cpp) | Engine for the models from Handy | [MIT](licenses/transcribe-cpp-MIT.txt), with [parts of its own](licenses/transcribe-cpp-third-party.md) |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | Engine for AI on the phone | [MIT](licenses/llama.cpp-MIT.txt) |
 | [Handy](https://github.com/cjpais/Handy) | Its model catalog | MIT |
 | [Silero VAD](https://github.com/snakers4/silero-vad) | Finding speech in sound | MIT |
 | [Jetpack Compose](https://developer.android.com/compose), [Kotlin](https://kotlinlang.org) | The app | Apache 2.0 |
@@ -18,4 +19,5 @@ How glide typing weighs a line was chosen with swipes from [swipe.futo.org](http
 
 Models are downloaded by the app and have licenses of their own. The app shows the license before each download from
 Handy's catalog; "own license" means the model's page has the terms. TinyASR's models were trained mainly on
-[YODAS v3](https://huggingface.co/datasets/espnet/yodas3) (CC BY 3.0).
+[YODAS v3](https://huggingface.co/datasets/espnet/yodas3) (CC BY 3.0). The AI models for the phone are
+[Qwen 3.5](https://huggingface.co/Qwen) by Alibaba Cloud, under Apache 2.0.

@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import android.content.res.Resources
 import `in`.sharadraj.localboli.ai.AiClient
+import `in`.sharadraj.localboli.ai.Assistant
+import `in`.sharadraj.localboli.ai.LocalAi
 import `in`.sharadraj.localboli.data.History
 import `in`.sharadraj.localboli.data.Secret
 import `in`.sharadraj.localboli.data.SettingsStore
@@ -30,7 +32,7 @@ class App : Application() {
     val models by lazy { ModelStore(this, scope) }
     val engine by lazy { Engine(models, catalog, scope) }
     val updates by lazy { Updates(this, settings, scope) }
-    val ai by lazy { AiClient(secret::get) }
+    val ai by lazy { Assistant(settings, models, AiClient(secret::get), LocalAi(models, scope)) }
 
     /** The phone's languages, whatever the app itself is set to. */
     fun phoneLocales(): List<Locale> = Resources.getSystem().configuration.locales.let { l -> List(l.size()) { l[it] } }
@@ -56,7 +58,7 @@ class App : Application() {
     @Suppress("DEPRECATION") // the constants are; the callback is not
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level == TRIM_MEMORY_RUNNING_CRITICAL || level == TRIM_MEMORY_COMPLETE) engine.releaseNow()
+        if (level == TRIM_MEMORY_RUNNING_CRITICAL || level == TRIM_MEMORY_COMPLETE) { engine.releaseNow(); ai.local.release() }
     }
 }
 

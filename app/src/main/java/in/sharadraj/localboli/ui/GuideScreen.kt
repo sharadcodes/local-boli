@@ -82,6 +82,8 @@ internal data class Frame(
     val button: Boolean = true,
     /** The finger is on the microphone of the keyboard. */
     val switching: Boolean = false,
+    /** The finger is on the AI button of the keyboard. */
+    val asking: Boolean = false,
 )
 
 internal enum class Mode { Waiting, Listening, Held, Working }
@@ -125,7 +127,16 @@ private fun onKeyboard(picture: Picture): Picture = { t, say -> picture(t, say).
 
 private fun pagesFor(way: Way) = if (way == Way.Button) pages else
     listOf(GuidePage(R.string.guide1_keyboard, R.string.guide1_keyboard_text, keyboardPicture)) +
-        pages.filter { it.title != R.string.guide1 && it.title != R.string.guide3 }.map { GuidePage(it.title, it.text, onKeyboard(it.picture)) }
+        pages.filter { it.title != R.string.guide1 && it.title != R.string.guide3 }.map { GuidePage(it.title, it.text, onKeyboard(it.picture)) }.let { it.take(2) + asking + it.drop(2) }
+
+private val asking = GuidePage(R.string.guide7, R.string.guide7_text) { t, say ->
+    val wish = say(R.string.demo_wish)
+    when {
+        t < 0.38f -> Frame(button = false, field = spoken(wish, t, 0.02f, 0.24f), asking = t > 0.3f)
+        t < 0.52f -> Frame(button = false, field = wish, panel = true, mode = Mode.Working)
+        else -> Frame(button = false, field = say(R.string.demo_wish_done))
+    }
+}
 
 private val pages = listOf(
     GuidePage(R.string.guide1, R.string.guide1_text, buttonPicture),
@@ -234,7 +245,7 @@ internal fun Phone(picture: Picture, running: Boolean, scale: Float = 1f) {
                 Text(f.field.ifEmpty { tr(R.string.demo_message) }, color = if (f.field.isEmpty()) c.outline else c.onSurface, fontSize = 14.sp, lineHeight = 19.sp)
             }
             Spacer(Modifier.height(10.dp))
-            Crossfade(f.panel, label = "keyboard") { if (it) Panel(f, t) else Keyboard(!f.button, f.switching) }
+            Crossfade(f.panel, label = "keyboard") { if (it) Panel(f, t) else Keyboard(!f.button, f.switching, f.asking) }
         }
         if (f.target) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).size(58.dp).background(Color(0xE614171C), CircleShape), contentAlignment = Alignment.Center) {
             Text(tr(R.string.hide_10), color = Color.White, fontSize = 10.sp, lineHeight = 12.sp, textAlign = TextAlign.Center)
@@ -247,15 +258,18 @@ internal fun Phone(picture: Picture, running: Boolean, scale: Float = 1f) {
 private fun Line(width: Int, height: Int, color: Color) = Box(Modifier.size(width.dp, height.dp).background(color, RoundedCornerShape(12.dp)))
 
 @Composable
-private fun Keyboard(ours: Boolean, pressed: Boolean) {
+private fun Keyboard(ours: Boolean, pressed: Boolean, asking: Boolean) {
     val key = MaterialTheme.colorScheme.surfaceContainerHighest
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (ours) Box(Modifier.align(Alignment.End), contentAlignment = Alignment.Center) {
+        if (ours) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Box(contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_ai), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
+            if (asking) Finger()
+        }; Spacer(Modifier.weight(1f)); Box(contentAlignment = Alignment.Center) {
             val s = rememberApp().second
             val (fill, sign) = Look.of(s, LocalContext.current).strong(s.bubbleFill == BubbleFill.Colour)
             Box(Modifier.size(36.dp, 24.dp).background(Color(fill), CircleShape), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.ic_mic), null, Modifier.size(15.dp), tint = Color(sign)) }
             if (pressed) Finger()
-        }
+        } }
         for (n in listOf(10, 9, 7)) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(n) { Box(Modifier.size(17.dp, 21.dp).background(key, RoundedCornerShape(5.dp))) } }
         Box(Modifier.size(110.dp, 19.dp).background(key, RoundedCornerShape(6.dp)))
     }

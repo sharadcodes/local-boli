@@ -49,7 +49,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: app/src/main/jniLibs
-          key: engine-${{ hashFiles('engine/src/**', 'engine/Cargo.*', 'scripts/build-native.sh') }}
+          key: engine-${{ hashFiles('engine/src/**', 'engine/ai/**', 'engine/Cargo.*', 'scripts/build-native.sh') }}
       - name: Install the NDK and Ninja
         if: steps.engine.outputs.cache-hit != 'true' || env.WITH_APK == 'true'
         run: |

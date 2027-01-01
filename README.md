@@ -44,8 +44,9 @@ letter of the word, with your voice coming out of it.
 - Dictionary for names and terms
 - Snippets: say "my address" and get the whole address
 
-**Rewrites, if you want it to**
-- Connect any OpenAI-compatible server: OpenAI, Groq, OpenRouter, Gemini, or Ollama on your own computer
+**Writes with AI, if you want it to**
+- Runs on the phone itself, without internet, or with any OpenAI-compatible server: OpenAI, Groq, OpenRouter, Gemini, or Ollama on your own computer
+- Corrects, rewrites and translates what you say or type, or writes something new from a few words
 - Styles such as Clean up, Professional, Email, Shorter and Hinglish, plus your own
 - Remembers the style for each app
 - Select text and say how to change it
@@ -84,6 +85,22 @@ It has no automatic correction yet.
 
 <img src="docs/images/themes.png" alt="The Boli keyboard in six themes" width="640">
 
+### Writing with AI
+
+Tap **✨** above the keys. Nothing in your text changes until you have seen the result and accepted it.
+
+<img src="docs/images/ai.png" alt="The AI page of the Boli keyboard: choosing what to do, and the result" width="640">
+
+Switch it on under **AI writing** in the app, and choose where it should run:
+
+| | On this phone | Online service |
+| --- | --- | --- |
+| **Needs** | One download: 1.3 GB, or 2.7 GB for phones with 12 GB of memory | The address of the service and usually a key |
+| **Your text** | Stays on the phone | Goes to the service you choose |
+| **Good for** | Messages and short texts, anywhere | Long texts, and the best quality |
+
+AI makes mistakes, and the small models for phones make more of them. Read the result before you use it.
+
 **"Restricted setting"?** Android says this about apps from outside the Play Store. Open the phone's settings for the
 Local Boli app, tap **⋮** at the top right, choose **Allow restricted settings**, and try again.
 
@@ -106,10 +123,10 @@ ordinary phones. For more accuracy, or other languages, pick one of these from t
 ## Privacy
 
 - Sound is processed in memory and never stored or sent.
-- The internet is used for downloading models, and for AI rewriting if you turn it on. Then the text goes to the server you chose, and to nobody else.
+- The internet is used for downloading models, and for AI with an online service if you choose one. Then the text you use it on goes to that service, and to nobody else. With AI on the phone, nothing is sent.
 - Three times a day, the app reads [a small file](update.json) here on GitHub to see whether there is a new version. It sends no voice, no text and no user ID, but GitHub sees your IP address, as with any download. You can switch this off under App settings.
 - The accessibility service is how the button can appear over other apps and write into them. It looks at the field you are writing in, and leaves password fields alone. The Boli keyboard works without it.
-- What you type on the Boli keyboard goes into the field you are writing in. It is neither kept nor sent, and the word suggestions are worked out on the phone. Only your recent emoji are remembered.
+- What you type on the Boli keyboard goes into the field you are writing in. It is neither kept nor sent, unless you use ✨ with an online service, and the word suggestions are worked out on the phone. Only your recent emoji are remembered.
 - History stays on the phone and can be switched off. API keys are stored encrypted.
 - No analytics, no ads, no account.
 

@@ -31,6 +31,8 @@ import kotlin.math.abs
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class KeyboardView(context: Context, private val settings: SettingsStore, private val listener: Listener) : FrameLayout(context), KeysView.Listener {
     interface Listener : KeyboardPanel.Listener {
+        /** What the AI page needs; closing it is up to this view. */
+        val writing: KeyboardAi.Host
         fun onText(text: String)
         fun onSpace()
         /** Moves the cursor by this many places. */
@@ -45,7 +47,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         fun onLayout(layout: Layout)
     }
 
-    private enum class Page { Letters, Signs, MoreSigns, Numbers, Emoji, Look }
+    private enum class Page { Letters, Signs, MoreSigns, Numbers, Emoji, Look, Ai }
     private enum class Shift { Off, Once, Lock }
 
     private val density = resources.displayMetrics.density
@@ -55,6 +57,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     private val typing = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
     private val bar = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
     private val other = ImageView(context).apply { setImageResource(R.drawable.ic_keyboard); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(10), dp(10), dp(10), dp(10)) }
+    private val ai = ImageView(context).apply { setImageResource(R.drawable.ic_ai); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(9), dp(9), dp(9), dp(9)) }
     private val adjust = ImageView(context).apply { setImageResource(R.drawable.ic_palette); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(10), dp(10), dp(10), dp(10)) }
     private val words = List(SUGGESTIONS) { word() }
     private val style = TextView(context).apply { textSize = 13f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER; setPadding(dp(14), 0, dp(14), 0) }
@@ -86,6 +89,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     init {
         clipChildren = false
         bar.addView(other, LinearLayout.LayoutParams(dp(40), dp(40)))
+        bar.addView(ai, LinearLayout.LayoutParams(dp(40), dp(40)))
         bar.addView(adjust, LinearLayout.LayoutParams(dp(40), dp(40)))
         for (w in words) wordRow.addView(w, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         middle.addView(wordRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -102,6 +106,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         voice.onRender = ::showVoice
 
         other.setOnClickListener { tick(it); listener.onOtherKeyboard() }
+        ai.setOnClickListener { tick(it); go(if (page == Page.Ai) Page.Letters else Page.Ai) }
         adjust.setOnClickListener { tick(it); go(if (page == Page.Look) Page.Letters else Page.Look) }
         style.setOnClickListener { tick(it); listener.onStyle() }
         microphone.setOnTouchListener(voice.tapOrHold())
@@ -126,7 +131,9 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     }
 
     /** Another field, or the same one again. */
-    fun start(info: EditorInfo?) {
+    fun start(info: EditorInfo?, restarting: Boolean) {
+        // some apps begin anew with every change, which must not end what the AI is doing
+        if (restarting && page == Page.Ai && info?.inputType == type) return
         type = info?.inputType ?: 0
         options = info?.imeOptions ?: 0
         layouts = Layout.of(settings.now.languages).let { all -> if (latinOnly()) all.filter { it.capitals && it.language != "ru" } else all }
@@ -152,11 +159,18 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     /** Ordinary sentences, where two spaces are a full stop. */
     fun isProse() = type and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT && !isPassword && !isAddress()
 
+    fun textChanged() { (below.getChildAt(0) as? KeyboardAi)?.textChanged() }
+
+    fun closeAi() { if (page == Page.Ai) go(Page.Letters) }
+
     fun applySettings() {
         colours = KeyColours.of(settings.now, context)
         setBackgroundColor(colours.ground)
         other.setColorFilter(colours.ink)
         adjust.setColorFilter(colours.ink)
+        ai.setColorFilter(colours.ink)
+        ai.contentDescription = say(R.string.ai_rewriting)
+        ai.visibility = if (isProse()) VISIBLE else GONE
         adjust.contentDescription = say(R.string.key_look)
         for (w in words) w.setTextColor(colours.ink)
         style.setTextColor(colours.ink)
@@ -220,7 +234,7 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     private fun render() {
         below.removeAllViews()
         val rows = when (page) {
-            Page.Letters, Page.Emoji, Page.Look -> layout.keys(settings.now.numberRow, bottom(Key("?123", Act.Symbols, 1.5f)))
+            Page.Letters, Page.Emoji, Page.Look, Page.Ai -> layout.keys(settings.now.numberRow, bottom(Key("?123", Act.Symbols, 1.5f)))
             Page.Signs -> Layout.signs(false, bottom(Key(ABC, Act.Letters, 1.5f)))
             Page.MoreSigns -> Layout.signs(true, bottom(Key(ABC, Act.Letters, 1.5f)))
             Page.Numbers -> Layout.numbers()
@@ -231,6 +245,11 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         if (page == Page.Look) {
             keys.stop()
             return below.addView(KeyboardLook(context, settings, colours, face, ::resize, ::applySettings) { go(Page.Letters) }, size.apply { height = maxOf(total, dp(LOOK)) })
+        }
+        if (page == Page.Ai) {
+            keys.stop()
+            val host = object : KeyboardAi.Host by listener.writing { override fun closeAi() = go(Page.Letters) }
+            return below.addView(KeyboardAi(context, colours, face, host), size.apply { height = maxOf(total, dp(if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) LOOK else AI)) })
         }
         if (page == Page.Emoji) {
             keys.stop()
@@ -473,6 +492,8 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
     private companion object {
         const val BAR = 46
         const val CHOICE = 44
+        /** The AI page has two parts below each other. */
+        const val AI = 246
         const val LOOK = 148
         const val SUGGESTIONS = 3
         const val RECENT = 40

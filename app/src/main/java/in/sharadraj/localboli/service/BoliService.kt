@@ -122,7 +122,7 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
 
     private fun showStyle() {
         val ai = app.settings.now.ai
-        bubble?.setStyle(if (ai.ready) ai.styleFor(frontApp)?.label(this) ?: say(R.string.as_spoken) else null)
+        bubble?.setStyle(if (app.ai.ready) ai.styleFor(frontApp)?.label(this) ?: say(R.string.as_spoken) else null)
     }
 
     // --- Dictation.Ui ---
