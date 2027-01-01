@@ -37,6 +37,8 @@ class App : Application() {
 
     /** The speech keyboard is open, so the button is not needed. */
     val keyboardOpen = MutableStateFlow(false)
+    /** Until this moment (elapsedRealtime) the speech keyboard was just chosen from the list, and should open by itself. */
+    var openKeyboardUntil = 0L
 
     @Suppress("DEPRECATION") // the constants are; the callback is not
     override fun onTrimMemory(level: Int) {

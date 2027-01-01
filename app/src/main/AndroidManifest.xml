@@ -97,10 +97,12 @@
         </service>
         <activity
             android:name=".service.SwitchActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
             android:excludeFromRecents="true"
             android:exported="false"
             android:noHistory="true"
             android:taskAffinity=""
-            android:theme="@style/Theme.Invisible" />
+            android:theme="@style/Theme.Invisible"
+            android:windowSoftInputMode="stateUnchanged|adjustNothing" />
     </application>
 </manifest>

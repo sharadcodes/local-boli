@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
+import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
@@ -19,8 +20,11 @@ import `in`.sharadraj.localboli.text.TextPipeline
 import `in`.sharadraj.localboli.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * A keyboard for speaking only, for those who do not want the accessibility service. It stands in for the user's own
@@ -33,6 +37,7 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardPanel.Listener 
     /** The text of this dictation is in the field, and there is nothing else to tell. */
     private var written = false
     private var told = false
+    private var opening: Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -46,6 +51,21 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardPanel.Listener 
 
     /** In landscape, Android would otherwise cover the app with a text field of its own. */
     override fun onEvaluateFullscreenMode() = false
+
+    override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(info, restarting)
+        opening?.cancel()
+        if (info == null || info.inputType == InputType.TYPE_NULL || SystemClock.elapsedRealtime() > app.openKeyboardUntil) return
+        // The app is only just coming back to the front, and may not be ready for a keyboard at the first try.
+        opening = scope.launch {
+            for (wait in longArrayOf(50, 150, 300, 500, 800)) {
+                delay(wait)
+                if (isInputViewShown) break
+                requestShowSelf(0)
+            }
+            app.openKeyboardUntil = 0
+        }
+    }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
