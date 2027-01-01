@@ -66,7 +66,10 @@ fun AiScreen(back: () -> Unit) {
     Page(tr(R.string.ai_rewriting), back) {
         item {
             Card {
-                ToggleRow(tr(R.string.rewrite_ai), tr(R.string.rewrite_ai_text), ai.enabled) { on -> change { it.copy(enabled = on) } }
+                ToggleRow(tr(R.string.rewrite_ai), tr(R.string.rewrite_ai_text), ai.enabled) { on ->
+                    // until there is a service, the phone is the simpler start
+                    change { it.copy(enabled = on, where = if (it.url.isBlank() && able) Where.Phone else it.where) }
+                }
             }
         }
         if (!ai.enabled) return@Page
