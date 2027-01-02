@@ -344,6 +344,8 @@
     <string name="error_ai_long">This text is too long for the AI. Select a part of it and try again.</string>
     <string name="guide7">Stuck for words?</string>
     <string name="guide7_text">Tap ✨ on the keyboard. Type or say what you need, and AI writes it. It also corrects and rewrites. You see everything before it is used.</string>
+    <string name="guide8">Hindi in your letters</string>
+    <string name="guide8_text">While you speak Hindi, tap अ to write it in English letters, and Aa to go back. Every app keeps your choice: हिन्दी in your notes, Hinglish in your chats.</string>
     <string name="demo_wish">birthday wish for mom</string>
     <string name="demo_wish_done">Happy birthday, Mom! Thank you for everything. I love you.</string>
     <string name="key_menu">Keyboard menu</string>

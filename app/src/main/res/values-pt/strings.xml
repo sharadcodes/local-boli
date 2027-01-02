@@ -343,6 +343,8 @@
     <string name="error_ai_long">Este texto é longo demais para a IA. Selecione uma parte e tente de novo.</string>
     <string name="guide7">Sem palavras?</string>
     <string name="guide7_text">Toque em ✨ no teclado. Digite ou diga o que precisa, e a IA escreve. Ela também corrige e reescreve. Você vê tudo antes de usar.</string>
+    <string name="guide8">Hindi com as suas letras</string>
+    <string name="guide8_text">Enquanto você fala hindi, toque em अ para escrever com letras latinas e em Aa para voltar. Cada app lembra sua escolha: हिन्दी nas notas, Hinglish nas conversas.</string>
     <string name="demo_wish">parabéns para a mãe</string>
     <string name="demo_wish_done">Feliz aniversário, mãe! Obrigado por tudo. Te amo.</string>
     <string name="key_menu">Menu do teclado</string>
