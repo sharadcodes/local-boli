@@ -18,6 +18,7 @@ import `in`.sharadraj.localboli.service.Layout
 import `in`.sharadraj.localboli.text.Glide
 import `in`.sharadraj.localboli.text.Hinglish
 import `in`.sharadraj.localboli.text.Next
+import `in`.sharadraj.localboli.text.Romanizer
 import `in`.sharadraj.localboli.text.Typist
 import `in`.sharadraj.localboli.text.Words
 import kotlinx.coroutines.CoroutineScope
@@ -64,6 +65,21 @@ class App : Application() {
     fun hinglish(): Hinglish = hinglishInUse ?: run {
         val english = words("en").list.take(8000).mapTo(HashSet()) { it.lowercase() }
         Hinglish(lines("words/${Layout.HINGLISH}.txt"), words("hi").list) { it in english }.also { hinglishInUse = it }
+    }
+
+    private var romanizerInUse: Romanizer? = null
+
+    @Synchronized
+    fun romanizer(): Romanizer = romanizerInUse ?: Romanizer(lines("words/hi-write.txt")).also { romanizerInUse = it }
+
+    /** Tells whether a word is one that people write in [language]. Null: nobody knows. */
+    fun everyday(language: String): ((String) -> Boolean)? {
+        val hindi = language == "hi"
+        val letters = if (hindi) "en" else language
+        val list = words(letters).list.ifEmpty { return null }.mapTo(HashSet()) { it.lowercase() }
+        list += lines("known/$letters.txt")
+        val spoken = if (hindi) hinglish() else null
+        return { it in list || spoken?.knows(it) == true }
     }
 
     /** Who helps with typing in this layout. */

@@ -6,6 +6,7 @@
 app/src/main/assets/known/<language>.txt    rarer words that are no mistakes, and common ones that look like some, alphabetical
 app/src/main/assets/next/<language>.bin     which words follow which
 app/src/main/assets/words/hi-latn.txt       how people write Hindi in Latin letters: spelling, then the lines of hi.txt
+app/src/main/assets/words/hi-write.txt      how to write Hindi words in Latin letters, where the plain way (chatty) is not what people do
 app/src/main/assets/emoji/<language>.txt    emoji and what they are called
 
 DICTIONARIES holds LibreOffice's hunspell dictionaries, SUBTITLES text files of YODAS 2 named <language>000-*.json,
@@ -155,9 +156,8 @@ def spell(word):
     return out
 
 
-def hinglish():
-    words = listed("hi")
-    index = {w: i for i, w in enumerate(words)}
+def romanized():
+    """Hindi words and how often people wrote them how."""
     seen = defaultdict(Counter)
     for f in ("train", "dev"):
         for line in (dakshina / f"hi.translit.sampled.{f}.tsv").read_text("utf-8").splitlines():
@@ -169,6 +169,45 @@ def hinglish():
         w, _, r = line.partition("\t")
         if r:
             seen[w][r.lower()] += 1
+    return seen
+
+
+# The data is an encyclopedia's: this is how people write in chats.
+CHAT = """में mein मैं main नहीं nahi नही nahi हूँ hoon हूं hoon हाँ haan हां haan यह yeh ये ye वह woh वो woh क्यों kyun क्यूँ kyun क्यूं kyun क्योंकि kyunki और aur है hai हैं hain को ko
+क्या kya तो toh भी bhi अभी abhi कभी kabhi यहाँ yahan यहां yahan वहाँ wahan वहां wahan कहाँ kahan कहां kahan मुझे mujhe तुम्हें tumhe उन्हें unhe इन्हें inhe हमें humein हम hum तुम tum यार yaar
+भाई bhai बहुत bahut थोड़ा thoda थोड़ी thodi अच्छा accha अच्छी acchi अच्छे acche ठीक theek जाऊँगा jaunga जाऊंगा jaunga जाऊँगी jaungi जाऊंगी jaungi आऊँगा aaunga आऊंगा aaunga आऊँगी aaungi आऊंगी aaungi करूँगा karunga करूंगा karunga
+करूँगी karungi करूंगी karungi करूँ karu करूं karu रहा raha रही rahi रहे rahe कहना kehna कहने kehne रहना rehna रहने rehne पहले pehle पहला pehla पहली pehli शुक्रिया shukriya आप aap आज aaj आना aana आया aaya आई aayi आए aaye
+आओ aao आ aa गया gaya गई gayi गयी gayi गए gaye हुआ hua हुई hui हुए hue दूँगा dunga दूंगा dunga दूँगी dungi दूंगी dungi लूँगा lunga लूंगा lunga लूँगी lungi लूंगी lungi पाँच paanch पांच paanch माँ maa मां maa काम kaam नाम naam बात baat
+शाम shaam रात raat साल saal साथ saath बाद baad पास paas घर ghar खाना khana पानी pani आँख aankh आंख aankh"""
+# English words that are spelled the English way, though the data does not have them.
+LOANS = """मैसेज message मेसेज message ईमेल email डेडलाइन deadline कमेंट comment कमेन्ट comment टीचर teacher जूनियर junior ड्राइवर driver रिलीज़ release रिलीज release सेल्फी selfie सीरीज़ series सीरीज series गर्लफ्रेंड girlfriend बॉयफ्रेंड boyfriend इन्टरनेट internet फार्म farm
+प्रमोशन promotion टॉयलेट toilet सिलेंडर cylinder फोकस focus एक्ट्रेस actress इनकम income वाटर water प्लीज़ please प्लीज please पैंट pant इंस्टाग्राम instagram सैलरी salary लास्ट last बाथरूम bathroom पेमेंट payment आपरेशन operation ऑपरेशन operation सरेंडर surrender सुसाइड suicide
+कैम्प camp कोंग्रेस congress वोटर voter एक्टिव active गेस्ट guest टैलेंट talent ट्रोल troll ब्रांच branch हॉस्टल hostel डालर dollar प्रॉपर्टी property मोबाईल mobile अलर्ट alert शॉर्ट short करंट current लेबल label कालोनी colony इग्नोर ignore लंच lunch डिनर dinner हेल्प help पम्प pump
+हीरोइन heroine लिनक्स linux मोस्ट most डेस्कटॉप desktop ड्राइंग drawing पॉलिटिक्स politics प्रेग्नेंट pregnant होटेल hotel कैंसिल cancel डिमांड demand यूज़र user सेल्फ self एकाउंट account नोट्स notes एक्स्ट्रा extra फ्रॉड fraud ऑफ़िस office फिक्स fix सुपरहिट superhit चेकिंग checking पर्स purse
+एप्लिकेशन application नोटिफिकेशन notification परफेक्ट perfect मॉडर्न modern कोरोना corona कोविड covid चांस chance जींस jeans डायलॉग dialogue प्रोटेस्ट protest वॉशिंगटन washington डिबेट debate बेडरूम bedroom एजेंडे agenda फंडिंग funding बिज़नस business बिज़नेस business रिपोर्ट्स reports वायरलेस wireless
+फ़ास्ट fast रिजेक्ट reject ऑप्शन option टोटल total करप्शन corruption जोक्स jokes ड्रिंक drink पोस्टिंग posting एडवोकेट advocate ऐक्शन action ओपिनियन opinion टेक्स्ट text टैक्स्ट text डिस्चार्ज discharge प्रेज़ेंटेशन presentation प्रेजेंटेशन presentation रेडी ready लेट late"""
+
+
+def chatty(word):
+    """The rule for words nobody has written down; text/Romanizer.kt does the same. Most write "f" for फ."""
+    return spell(re.sub("फ़?", "फ़", word)) or ""
+
+
+def write(seen):
+    """The commonest spelling of each word, left out where it is the plain one anyway."""
+    best = {w: max(n.items(), key=lambda x: (x[1], x[0] == chatty(w)))[0] for w, n in seen.items()}
+    for own in (LOANS, CHAT):
+        own = own.split()
+        best.update(zip(own[::2], own[1::2]))
+    plain = lambda w: unicodedata.normalize("NFC", w)
+    lines = sorted({f"{plain(w)} {r}" for w, r in best.items() if r != chatty(plain(w)) and re.fullmatch("[\u0900-\u097f]+", w) and re.fullmatch("[a-z]+", r)})
+    (assets / "words/hi-write.txt").write_text("\n".join(lines) + "\n", "utf-8")
+    return len(lines)
+
+
+def hinglish(seen):
+    words = listed("hi")
+    index = {w: i for i, w in enumerate(words)}
     spellings = defaultdict(dict)
     for w, i in index.items():
         plain = spell(w)
@@ -219,4 +258,5 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(4) as pool:
         for line in pool.map(make, DICTIONARIES):
             print(*line, flush=True)
-    print("hinglish", hinglish())
+    seen = romanized()
+    print("hinglish", hinglish(seen), write(seen))

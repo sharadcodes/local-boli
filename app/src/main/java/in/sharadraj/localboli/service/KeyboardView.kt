@@ -243,6 +243,8 @@ class KeyboardView(context: Context, private val settings: SettingsStore, privat
         showWords(words.map { it.text.toString() }.filter { it.isNotEmpty() }, strong, undo.visibility == VISIBLE)
     }
 
+    fun setScript(sign: String?) = voice.setScript(sign)
+
     private var strong = -1
 
     /** [strong]: which of them a space will write. [undoable]: something was deleted or replaced just now. */

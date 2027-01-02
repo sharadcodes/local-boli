@@ -42,6 +42,10 @@ data class Settings(
     val languages: List<String> = listOf("en"),
     /** File name of a .gguf model, or null for TinyASR. */
     val model: String? = null,
+    /** Write spoken Hindi in Latin letters, "kal milte hain". */
+    val latinHindi: Boolean = false,
+    /** The same by package name, for apps where the user wants it otherwise. */
+    val latinHindiApps: Map<String, Boolean> = emptyMap(),
     val livePreview: Boolean = true,
     val removeFillers: Boolean = true,
     val spokenLineBreaks: Boolean = true,
@@ -95,6 +99,14 @@ data class Settings(
     val bubbleY: Float = 0.42f,
 ) {
     val writesHinglish get() = hinglish ?: ("hi" in languages)
+
+    /** Null when no Hindi is spoken, so that there is nothing to choose. */
+    fun latinHindiIn(app: String): Boolean? = if ("hi" in languages) latinHindiApps[app] ?: latinHindi else null
+
+    fun withOtherScript(app: String): Settings {
+        val latin = latinHindiIn(app) != true
+        return if (app.isEmpty()) copy(latinHindi = latin) else copy(latinHindiApps = latinHindiApps + (app to latin))
+    }
 }
 
 const val MARIGOLD = 0xFFFFB020.toInt()

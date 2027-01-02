@@ -90,6 +90,18 @@ fun SpeechScreen(back: () -> Unit) {
             }
         }
 
+        if ("hi" in s.languages) item {
+            Card {
+                Labelled(tr(R.string.hindi_letters)) {
+                    Choice(listOf(false, true), s.latinHindi, { if (it) R.string.letters_latin else R.string.letters_hindi }) { v -> app.settings.update { it.copy(latinHindi = v, latinHindiApps = emptyMap()) } }
+                }
+                Text(
+                    tr(R.string.hindi_letters_text),
+                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
         item { Section(tr(R.string.speech_model)) }
         item {
             val need = app.catalog.needed(s.copy(model = null), installed)

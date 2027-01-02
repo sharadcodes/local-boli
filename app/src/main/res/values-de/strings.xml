@@ -90,7 +90,7 @@
     <string name="dictionary">Wörterbuch</string>
     <string name="instead_of">statt %1$s</string>
     <string name="add_word">Wort hinzufügen</string>
-    <string name="add_word_text">Namen und Begriffe, die richtig geschrieben sein sollen</string>
+    <string name="add_word_text">Namen und Begriffe, die richtig geschrieben sein sollen. Was fast gleich klingt, wird auch verbessert.</string>
     <string name="snippets">Bausteine</string>
     <string name="add_snippet">Baustein hinzufügen</string>
     <string name="add_snippet_text">Sag eine kurze Wendung und bekomm einen längeren Text, etwa deine Adresse</string>
@@ -390,4 +390,6 @@
     <string name="ai_write">Schreiben</string>
     <string name="ai_do_change">Ändern</string>
     <string name="ai_failed">Das hat nicht geklappt</string>
+    <string name="hindi_letters">Gesprochenes Hindi schreiben in</string>
+    <string name="hindi_letters_text">Für alle Apps. Beim Sprechen ändert der Knopf अ oder Aa es für die App, in der du bist.</string>
 </resources>

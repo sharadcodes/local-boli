@@ -41,6 +41,8 @@ class Bubble(private val context: Context, private val settings: SettingsStore, 
         fun onHoldEnd()
         fun onCancel()
         fun onStyle()
+        /** Hindi in the other letters. */
+        fun onScript()
         fun onSnooze()
     }
 
@@ -53,6 +55,7 @@ class Bubble(private val context: Context, private val settings: SettingsStore, 
     private val cancel = ImageView(context).apply { setImageResource(R.drawable.ic_close); scaleType = ImageView.ScaleType.CENTER_INSIDE }
     private val wave = WaveView(context)
     private val style = TextView(context).apply { textSize = 13f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER }
+    private val script = TextView(context).apply { textSize = 15f; maxLines = 1; gravity = Gravity.CENTER }
     private val pill = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     private val pillWindow = window(touchable = true)
 
@@ -75,6 +78,7 @@ class Bubble(private val context: Context, private val settings: SettingsStore, 
     init {
         cancel.setOnClickListener { tick(it); listener.onCancel() }
         style.setOnClickListener { tick(it); listener.onStyle() }
+        script.setOnClickListener { tick(it); listener.onScript() }
         main.setOnTouchListener(Gestures())
         // for TalkBack and switch access, which click instead of touching
         main.setOnClickListener { listener.onTap() }
@@ -108,15 +112,20 @@ class Bubble(private val context: Context, private val settings: SettingsStore, 
         val parts = listOf<Pair<View, LinearLayout.LayoutParams>>(
             cancel to LinearLayout.LayoutParams(small, size),
             wave to LinearLayout.LayoutParams(size * 5 / 4, size),
+            script to LinearLayout.LayoutParams(small, small).apply { marginStart = dp(4); marginEnd = dp(4) },
             style to LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, small).apply { marginStart = dp(6); marginEnd = dp(6) },
             main to LinearLayout.LayoutParams(size, size),
         )
         for ((v, p) in if (onRight) parts else parts.reversed()) pill.addView(v, p)
         cancel.setPadding(small / 4, small / 4, small / 4, small / 4)
         style.setPadding(dp(12), 0, dp(12), 0)
-        style.maxWidth = dp(130)
+        // what the other parts leave on a small screen
+        style.maxWidth = min(dp(130), screen().x - dp(2 * EDGE + 20) - 2 * small - size * 9 / 4).coerceAtLeast(dp(56))
         style.background = GradientDrawable().apply { setColor(edge); cornerRadius = small * s.bubbleShape.corner }
         style.setTextColor(look.content)
+        script.background = GradientDrawable().apply { setColor(edge); cornerRadius = small * s.bubbleShape.corner }
+        script.setTextColor(look.content)
+        script.contentDescription = say(R.string.hindi_letters)
         cancel.setColorFilter(look.content)
         wave.setColour(look.content)
         pill.background = GradientDrawable().apply { setColor(look.background); cornerRadius = corner; setStroke(dp(1), edge) }
@@ -202,6 +211,12 @@ class Bubble(private val context: Context, private val settings: SettingsStore, 
         render()
     }
 
+    /** [sign]: of the letters Hindi is written in, null where there is nothing to choose. */
+    fun setScript(sign: String?) {
+        script.text = sign
+        render()
+    }
+
     fun setLevel(level: Float) = wave.add(level)
 
     private fun render() {
@@ -211,6 +226,7 @@ class Bubble(private val context: Context, private val settings: SettingsStore, 
         cancel.visibility = if ((listening && !held) || busy) View.VISIBLE else View.GONE
         wave.visibility = if (listening) View.VISIBLE else View.GONE
         style.visibility = if (styleName != null && ((listening && !held) || phase == Phase.Rewriting)) View.VISIBLE else View.GONE
+        script.visibility = if (script.text.isNotEmpty() && listening && !held) View.VISIBLE else View.GONE
         style.text = styleName
         style.isClickable = listening
         main.background = GradientDrawable().apply { cornerRadius = dp(settings.now.bubbleSize) * settings.now.bubbleShape.corner; setColor(if (listening) look.button else Color.TRANSPARENT) }

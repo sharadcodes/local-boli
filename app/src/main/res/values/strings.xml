@@ -91,7 +91,7 @@
     <string name="dictionary">Dictionary</string>
     <string name="instead_of">instead of %1$s</string>
     <string name="add_word">Add a word</string>
-    <string name="add_word_text">Names and terms you want spelled right</string>
+    <string name="add_word_text">Names and terms you want spelled right. A word that sounds almost the same is mended too.</string>
     <string name="snippets">Snippets</string>
     <string name="add_snippet">Add a snippet</string>
     <string name="add_snippet_text">Say a short phrase to write a longer text, like your address</string>
@@ -391,4 +391,8 @@
     <string name="ai_write">Write</string>
     <string name="ai_do_change">Change</string>
     <string name="ai_failed">That did not work</string>
+    <string name="hindi_letters">Write spoken Hindi in</string>
+    <string name="hindi_letters_text">For every app. While you speak, the button with अ or Aa changes it for the app you are in.</string>
+    <string name="letters_hindi" translatable="false">हिन्दी</string>
+    <string name="letters_latin" translatable="false">Hinglish</string>
 </resources>

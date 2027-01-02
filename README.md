@@ -48,7 +48,8 @@ letter of the word, with your voice coming out of it.
 | --- | --- |
 | 🗣️ **73 languages** | With small packs, and it tells yours apart by itself |
 | ✂️ **No "um"** | Fillers are removed, and "new line" becomes a new line |
-| 📖 **Your words** | A dictionary for names and terms, and snippets: say "my address", get the whole address |
+| 🔤 **Your letters** | Speak Hindi and get "कल मिलते हैं" in your notes and "kal milte hain" in your chats. Each app remembers |
+| 📖 **Your words** | A dictionary for names and terms that also mends what was heard almost right, and snippets: say "my address", get the whole address |
 | 🎭 **Styles** | Clean up, Professional, Email, Shorter, Hinglish or your own, remembered for each app |
 | 🛟 **Nothing gets lost** | If an app does not accept the text, it is on your clipboard |
 | ⌫ **Delete whole words** | Slide left from the delete key. One tap brings them back |
