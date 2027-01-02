@@ -33,6 +33,8 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
         fun onHoldEnd()
         fun onCancel()
         fun onStyle()
+        /** Hindi in the other letters. */
+        fun onScript()
         fun onBackspace()
         fun onEnter()
     }
@@ -49,6 +51,7 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
     private val main = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
     private val wave = WaveView(context)
     private val style = TextView(context).apply { textSize = 14f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER; maxWidth = dp(150); setPadding(dp(16), 0, dp(16), 0) }
+    private val script = TextView(context).apply { textSize = 17f; maxLines = 1; gravity = Gravity.CENTER }
     private val backspace = key(R.drawable.ic_backspace)
     private val enter = key(R.drawable.ic_enter)
 
@@ -65,12 +68,14 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
         setPadding(dp(8), dp(8), dp(8), dp(8))
         addView(caption, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         addView(row(side(cancel, KEY), main to LayoutParams(dp(MAIN), dp(MAIN)), side(wave, 96)), LayoutParams(LayoutParams.MATCH_PARENT, dp(MAIN + 8)))
-        val gap = View(context) to LayoutParams(dp(2 * KEY), 1) // keeps the style in the middle
+        // as wide as the two keys, which keeps the style in the middle
+        val left = LinearLayout(context).apply { gravity = Gravity.CENTER; addView(script, LayoutParams(dp(56), dp(40))) } to LayoutParams(dp(2 * KEY), dp(KEY))
         val middle = LinearLayout(context).apply { gravity = Gravity.CENTER; addView(style, LayoutParams(LayoutParams.WRAP_CONTENT, dp(40))) }
-        addView(row(gap, middle to LayoutParams(0, dp(KEY), 1f), small(backspace), small(enter)), LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY)))
+        addView(row(left, middle to LayoutParams(0, dp(KEY), 1f), small(backspace), small(enter)), LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY)))
 
         cancel.setOnClickListener { tick(it); listener.onCancel() }
         style.setOnClickListener { tick(it); listener.onStyle() }
+        script.setOnClickListener { tick(it); listener.onScript() }
         enter.setOnClickListener { tick(it); listener.onEnter() }
         backspace.setOnTouchListener(repeat())
         backspace.setOnClickListener { listener.onBackspace() }
@@ -106,6 +111,9 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
         wave.setColour(ink)
         style.setTextColor(ink)
         style.background = GradientDrawable().apply { setColor((ink and 0xFFFFFF) or 0x1F000000); cornerRadius = dp(20).toFloat() }
+        script.setTextColor(ink)
+        script.background = style.background.constantState!!.newDrawable()
+        script.contentDescription = say(R.string.hindi_letters)
         for (k in listOf(cancel, backspace, enter)) k.setColorFilter(ink)
         cancel.contentDescription = say(R.string.discard)
         backspace.contentDescription = say(R.string.delete)
@@ -125,6 +133,12 @@ class KeyboardPanel(context: Context, private val settings: SettingsStore, priva
     fun setStyle(name: String?) {
         style.text = name
         style.visibility = if (name == null) INVISIBLE else VISIBLE
+    }
+
+    /** [sign]: of the letters Hindi is written in, null where there is nothing to choose. */
+    fun setScript(sign: String?) {
+        script.text = sign
+        script.visibility = if (sign == null) INVISIBLE else VISIBLE
     }
 
     fun setLevel(level: Float) = wave.add(level)

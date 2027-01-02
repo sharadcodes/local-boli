@@ -139,6 +139,11 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
         showStyle()
     }
 
+    override fun onScript() {
+        app.settings.update { it.withOtherScript(currentApp()) }
+        showStyle()
+    }
+
     override fun onBackspace() {
         spaceIsOurs = false
         // a word that was drawn goes as one
@@ -486,6 +491,7 @@ class BoliKeyboard : InputMethodService(), Dictation.Ui, KeyboardView.Listener {
     private fun showStyle() {
         val ai = app.settings.now.ai
         view?.setStyle(if (app.ai.ready) ai.styleFor(currentApp())?.label(this) ?: say(R.string.as_spoken) else null)
+        view?.setScript(app.settings.now.latinHindiIn(currentApp())?.let(::scriptSign))
     }
 
     // --- Dictation.Ui ---

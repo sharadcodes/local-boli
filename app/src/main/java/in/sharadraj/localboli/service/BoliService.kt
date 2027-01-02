@@ -102,6 +102,11 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
         showStyle()
     }
 
+    override fun onScript() {
+        app.settings.update { it.withOtherScript(frontApp) }
+        showStyle()
+    }
+
     override fun onSnooze() {
         app.snoozedUntil.value = SystemClock.elapsedRealtime() + SNOOZE_MS
         onMessage(say(R.string.hidden_message))
@@ -123,6 +128,7 @@ class BoliService : AccessibilityService(), Dictation.Ui, Bubble.Listener {
     private fun showStyle() {
         val ai = app.settings.now.ai
         bubble?.setStyle(if (app.ai.ready) ai.styleFor(frontApp)?.label(this) ?: say(R.string.as_spoken) else null)
+        bubble?.setScript(app.settings.now.latinHindiIn(frontApp)?.let(::scriptSign))
     }
 
     // --- Dictation.Ui ---

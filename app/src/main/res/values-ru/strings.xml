@@ -90,7 +90,7 @@
     <string name="dictionary">Словарь</string>
     <string name="instead_of">вместо %1$s</string>
     <string name="add_word">Добавить слово</string>
-    <string name="add_word_text">Имена и термины, которые важно писать верно</string>
+    <string name="add_word_text">Имена и термины, которые важно писать верно. Почти так же звучащее слово тоже исправляется.</string>
     <string name="snippets">Заготовки</string>
     <string name="add_snippet">Добавить заготовку</string>
     <string name="add_snippet_text">Скажите короткую фразу, и появится длинный текст, например ваш адрес</string>
@@ -390,4 +390,6 @@
     <string name="ai_write">Написать</string>
     <string name="ai_do_change">Изменить</string>
     <string name="ai_failed">Не получилось</string>
+    <string name="hindi_letters">Записывать устный хинди</string>
+    <string name="hindi_letters_text">Для всех приложений. Пока вы говорите, кнопка अ или Aa меняет это для открытого приложения.</string>
 </resources>

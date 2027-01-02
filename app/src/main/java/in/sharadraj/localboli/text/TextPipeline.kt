@@ -65,6 +65,41 @@ object TextPipeline {
         return t
     }
 
+    /**
+     * Mends names that were heard almost right, "Ashwaria" for "Aishwarya". [isWord]: what people also write, which is left
+     * alone, as is anything short: "Nabin" is not a slip for "Nabina".
+     */
+    fun names(text: String, words: List<DictionaryWord>, isWord: (String) -> Boolean): String {
+        val names = words.map { it.word }.filter { w -> w.length > 3 && w.all { it.isLetter() && it.code < 0x250 } }
+        if (names.isEmpty()) return text
+        val sounds = names.map { it to heard(it) }
+        return LATIN_WORD.replace(text) { m ->
+            val w = m.value
+            val small = w.lowercase()
+            if (w.length < 4 || names.any { it.equals(w, true) } || isWord(small)) return@replace w
+            val sound = heard(w)
+            val (name, off) = sounds.map { (n, s) -> n to slips(sound, s) }.minBy { it.second }
+            val length = minOf(sound.length, heard(name).length)
+            if (off <= (if (length >= 8) 2 else if (length >= 6) 1 else 0)) name else w
+        }
+    }
+
+    private fun heard(name: String) = Hinglish.sound(name.lowercase()).replace('y', 'i')
+    private val LATIN_WORD = Regex("[a-zA-Z\u00C0-\u024F]+")
+
+    /** How many letters differ. Another beginning is another name. */
+    private fun slips(a: String, b: String): Int {
+        if (a.isEmpty() || b.isEmpty() || a[0] != b[0]) return Int.MAX_VALUE
+        var row = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            val next = IntArray(b.length + 1)
+            next[0] = i
+            for (j in 1..b.length) next[j] = minOf(row[j] + 1, next[j - 1] + 1, row[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            row = next
+        }
+        return row[b.length]
+    }
+
     /** Replaces spoken triggers by their text. A dictation that is nothing but the trigger becomes exactly the text. */
     fun expand(text: String, snippets: List<Snippet>): String {
         for (s in snippets) {

@@ -92,7 +92,7 @@ class Engine(private val store: ModelStore, private val catalog: Catalog, privat
         if (s.languages.size == 1) s.languages.first() else Native.lidDetect(detector(), pcm, n, s.languages.joinToString("\n")).orEmpty()
 
     /** Turns the audio that keeps arriving in [mic] into text, until [Recorder.stopped]. */
-    suspend fun recognize(s: Settings, mic: Recorder, onPartial: (String) -> Unit): Recognized = withContext(thread) {
+    suspend fun recognize(s: Settings, mic: Recorder, onPartial: (text: String, language: String) -> Unit): Recognized = withContext(thread) {
         unload?.cancel()
         val phrases = s.dictionary.joinToString("\n") { it.word }
         var live = 0L
@@ -119,11 +119,11 @@ class Engine(private val store: ModelStore, private val catalog: Catalog, privat
                         Native.liveFree(live)
                         live = 0L
                         preview = false
-                        onPartial("")
+                        onPartial("", language)
                     } else {
                         val chunk = mic.copy(position, have)
                         position = have
-                        onPartial(Native.livePush(live, chunk, chunk.size).orEmpty())
+                        onPartial(Native.livePush(live, chunk, chunk.size).orEmpty(), language)
                     }
                 }
                 delay(60)

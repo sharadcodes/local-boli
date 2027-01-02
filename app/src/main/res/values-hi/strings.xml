@@ -90,7 +90,7 @@
     <string name="dictionary">शब्दकोश</string>
     <string name="instead_of">%1$s की जगह</string>
     <string name="add_word">शब्द जोड़ें</string>
-    <string name="add_word_text">नाम और शब्द जो सही लिखे जाने चाहिए</string>
+    <string name="add_word_text">नाम और शब्द जो सही लिखे जाने चाहिए। लगभग वैसा ही सुनाई देने वाला शब्द भी सुधर जाता है।</string>
     <string name="snippets">स्निपेट</string>
     <string name="add_snippet">स्निपेट जोड़ें</string>
     <string name="add_snippet_text">छोटा सा वाक्य बोलें और पूरा टेक्स्ट लिखवाएँ, जैसे आपका पता</string>
@@ -390,4 +390,6 @@
     <string name="ai_write">लिखें</string>
     <string name="ai_do_change">बदलें</string>
     <string name="ai_failed">यह नहीं हो पाया</string>
+    <string name="hindi_letters">बोली हुई हिन्दी कैसे लिखें</string>
+    <string name="hindi_letters_text">सभी ऐप के लिए। बोलते समय अ या Aa वाला बटन इसे सिर्फ़ उस ऐप के लिए बदलता है जो खुला है।</string>
 </resources>

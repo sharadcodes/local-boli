@@ -2,7 +2,11 @@ package `in`.sharadraj.localboli
 
 import `in`.sharadraj.localboli.data.Clips
 import `in`.sharadraj.localboli.service.Layout
+import `in`.sharadraj.localboli.data.DictionaryWord
+import `in`.sharadraj.localboli.data.Settings
 import `in`.sharadraj.localboli.text.Hinglish
+import `in`.sharadraj.localboli.text.Romanizer
+import `in`.sharadraj.localboli.text.TextPipeline
 import `in`.sharadraj.localboli.text.Next
 import `in`.sharadraj.localboli.text.Typist
 import `in`.sharadraj.localboli.text.Words
@@ -81,5 +85,38 @@ class TypingTest {
         assertEquals(1, clips.all.size)
         clips.deleteAll()
         assertTrue(!file.exists())
+    }
+
+    private val romanizer by lazy { Romanizer(lines("words/hi-write.txt")) }
+
+    @Test fun writesHindiInLatinLetters() {
+        assertEquals("Yaar kal ki meeting mein main thoda late ho jaunga, sharad ko bol dena ki presentation ready rakhe.",
+            romanizer.write("यार कल की meeting में मैं थोड़ा late हो जाऊँगा, शरद को बोल देना कि presentation ready रखे."))
+        assertEquals("Kya aap 5 baje office aa rahe hain? Haan.", romanizer.write("क्या आप ५ बजे ऑफिस आ रहे हैं? हाँ।"))
+        assertEquals("Message nahi aaya", romanizer.write("मैसेज नहीं आया"))
+        assertEquals("Hello there.", romanizer.write("Hello there."))
+        assertEquals("Pooja aur Sharad", romanizer.write("पूजा और शरद", listOf("Pooja", "Sharad")))
+        // nothing may be left in Hindi letters
+        for (w in lines("words/hi.txt")) assertTrue(w, romanizer.write(w).none { it in '\u0900'..'\u097F' })
+    }
+
+    @Test fun mendsNamesThatWereHeardAlmostRight() {
+        val names = listOf("Sharad", "Nabina", "Aishwarya", "Kubernetes", "Priyanka").map { DictionaryWord(it) }
+        val english = lines("words/en.txt").mapTo(HashSet()) { it.lowercase() } + lines("known/en.txt")
+        fun mend(t: String) = TextPipeline.names(t, names) { it in english }
+        assertEquals("Please ask Sharad and Nabina to send it to Aishwarya.", mend("Please ask Sharadd and Nabeena to send it to Ashwaria."))
+        assertEquals("Nabin and Sherry share a prize.", mend("Nabin and Sherry share a prize."))
+        assertEquals("शरद", mend("शरद"))
+        assertEquals("He was nabbing a shard.", mend("He was nabbing a shard."))
+    }
+
+    @Test fun remembersTheLettersForEachApp() {
+        val s = Settings(languages = listOf("en", "hi"))
+        assertEquals(false, s.latinHindiIn("notes"))
+        val t = s.withOtherScript("chat")
+        assertEquals(true, t.latinHindiIn("chat"))
+        assertEquals(false, t.latinHindiIn("notes"))
+        assertEquals(false, t.withOtherScript("chat").latinHindiIn("chat"))
+        assertEquals(null, Settings(languages = listOf("en")).latinHindiIn("chat"))
     }
 }
