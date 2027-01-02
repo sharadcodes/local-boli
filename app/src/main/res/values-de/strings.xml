@@ -343,6 +343,8 @@
     <string name="error_ai_long">Dieser Text ist zu lang für die KI. Markiere einen Teil und versuch es noch mal.</string>
     <string name="guide7">Fehlen dir die Worte?</string>
     <string name="guide7_text">Tippe auf ✨ auf der Tastatur. Tippe oder sag, was du brauchst, und die KI schreibt es. Sie korrigiert und überarbeitet auch. Du siehst alles, bevor du es verwendest.</string>
+    <string name="guide8">Hindi in deinen Buchstaben</string>
+    <string name="guide8_text">Tipp beim Hindi-Sprechen auf अ, um es in lateinischen Buchstaben zu schreiben, und auf Aa für zurück. Jede App merkt sich deine Wahl: हिन्दी in Notizen, Hinglish in Chats.</string>
     <string name="demo_wish">Geburtstagsgruß für Mama</string>
     <string name="demo_wish_done">Alles Gute zum Geburtstag, Mama! Danke für alles. Ich hab dich lieb.</string>
     <string name="key_menu">Tastaturmenü</string>

@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.sharadraj.localboli.R
 import `in`.sharadraj.localboli.service.Look
+import `in`.sharadraj.localboli.service.scriptSign
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -84,6 +85,10 @@ internal data class Frame(
     val switching: Boolean = false,
     /** The finger is on the AI button of the keyboard. */
     val asking: Boolean = false,
+    /** The letters Hindi is written in, as their button shows them. */
+    val script: String? = null,
+    /** The finger is on that button. */
+    val changing: Boolean = false,
 )
 
 internal enum class Mode { Waiting, Listening, Held, Working }
@@ -125,9 +130,24 @@ internal val keyboardPicture: Picture = { t, say ->
 /** The same moments for someone who uses the keyboard. */
 private fun onKeyboard(picture: Picture): Picture = { t, say -> picture(t, say).let { it.copy(button = false, panel = it.mode != Mode.Waiting) } }
 
-private fun pagesFor(way: Way) = if (way == Way.Button) pages else
-    listOf(GuidePage(R.string.guide1_keyboard, R.string.guide1_keyboard_text, keyboardPicture)) +
+private fun pagesFor(way: Way, hindi: Boolean): List<GuidePage> {
+    val pages = if (hindi) pages.flatMap { if (it.title == R.string.guide5) listOf(it, letters) else listOf(it) } else pages
+    return if (way == Way.Button) pages else listOf(GuidePage(R.string.guide1_keyboard, R.string.guide1_keyboard_text, keyboardPicture)) +
         pages.filter { it.title != R.string.guide1 && it.title != R.string.guide3 }.map { GuidePage(it.title, it.text, onKeyboard(it.picture)) }.let { it.take(2) + asking + it.drop(2) }
+}
+
+/** For those who speak Hindi. */
+private val letters = GuidePage(R.string.guide8, R.string.guide8_text) { t, _ ->
+    val own = "कल की meeting में मिलते हैं"
+    val latin = "Kal ki meeting mein milte hain"
+    when {
+        t < 0.08f -> Frame()
+        t < 0.38f -> Frame(mode = Mode.Listening, script = scriptSign(false), note = spoken(own, t, 0.1f, 0.26f), changing = t > 0.31f)
+        t < 0.66f -> Frame(mode = Mode.Listening, script = scriptSign(true), note = latin, pressed = t > 0.6f)
+        t < 0.72f -> Frame(mode = Mode.Working)
+        else -> Frame(field = latin)
+    }
+}
 
 private val asking = GuidePage(R.string.guide7, R.string.guide7_text) { t, say ->
     val wish = say(R.string.demo_wish)
@@ -185,8 +205,9 @@ private val pages = listOf(
 /** A tour of pictures that are drawn live, with the button exactly as the user has set it up. */
 @Composable
 fun GuideScreen(done: () -> Unit) {
-    val way = rememberApp().second.way
-    val pages = remember(way) { pagesFor(way) }
+    val s = rememberApp().second
+    val hindi = "hi" in s.languages
+    val pages = remember(s.way, hindi) { pagesFor(s.way, hindi) }
     val pager = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     val last = pager.currentPage == pages.lastIndex
@@ -298,7 +319,14 @@ private fun Panel(f: Frame, t: Float) {
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (f.mode == Mode.Listening || f.mode == Mode.Held) Sound(ink, t) }
         }
+        if (f.script != null) Letters(f, ink, Modifier.align(Alignment.Start).padding(start = 14.dp))
     }
+}
+
+@Composable
+private fun Letters(f: Frame, color: Color, modifier: Modifier) = Box(modifier.size(30.dp, 20.dp).background(color.copy(alpha = 0.2f), CircleShape), contentAlignment = Alignment.Center) {
+    Text(f.script.orEmpty(), color = color, fontSize = 11.sp, lineHeight = 13.sp)
+    if (f.changing) Finger()
 }
 
 @Composable
@@ -327,6 +355,7 @@ private fun Button(f: Frame, t: Float, modifier: Modifier) {
         Row(Modifier.background(Color(look.background), RoundedCornerShape((44 * s.bubbleShape.corner).dp)), verticalAlignment = Alignment.CenterVertically) {
             if (f.mode == Mode.Listening) Icon(painterResource(R.drawable.ic_close), null, Modifier.padding(start = 12.dp).size(16.dp), tint = content)
             if (f.mode == Mode.Listening || f.mode == Mode.Held) Sound(content, t, Modifier.padding(horizontal = 10.dp))
+            if (f.script != null) Letters(f, content, Modifier.padding(end = 8.dp))
             if (f.style != null) Text(f.style, Modifier.padding(start = if (f.mode == Mode.Listening) 0.dp else 12.dp, end = 6.dp), color = content, fontSize = 12.sp)
             val on = f.mode == Mode.Listening || f.mode == Mode.Held
             Box(Modifier.size(44.dp).background(if (on) Color(look.button) else Color.Transparent, shape), contentAlignment = Alignment.Center) {
